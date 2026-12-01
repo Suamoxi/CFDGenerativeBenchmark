@@ -1,0 +1,46 @@
+# Scientific specification — B0
+
+## Objective and tracks
+
+Evaluate generated CFD fields against qualified reference populations, independently of generator architecture. The initial track A is unconditional generation at fixed regime and mesh. Track B conditions on physical regime and mesh; track C conditions on coarse fields for stochastic super-resolution and SGS modelling. B and C are planned, not implemented.
+
+Use a profile of observables, not a universal scalar score. For each observable record definition, units, required fields/operators, support, averaging convention, numerical validity domain and comparison method. Report per-regime metrics and counts of invalid/unavailable samples.
+
+## Physical state
+
+The initial nonreacting state consists of density rho, momentum densities rhou/rhov/rhow and total energy density rhoE, in SI. Velocity is momentum divided by density. Internal energy density is rhoE - |rho u|^2/(2 rho). An explicit EOS and its parameters are required to reconstruct pressure, temperature and sound speed. A constant-gamma ideal gas is a proposed initial EOS, not an assumption about all AVBP cases. Entropy requires an explicit reference convention.
+
+Additional named fields are permitted. Partial states are representable; each diagnostic declares its own prerequisites. Invalid physical states must remain observable. Structural errors (inconsistent support, units, geometry) are rejected.
+
+## Evaluation hierarchy (planned metric identifiers)
+
+| Level | Observables | Scientific conventions |
+| --- | --- | --- |
+| 0 | Finite/positive density, internal energy, pressure and temperature; global integrals; boundary consistency | Report invalid stored points separately from weighted invalid measure; no clipping or arbitrary global-integral matching. |
+| 1 | Means, variances, moments, marginal and joint PDFs, Wasserstein distances, Favre TKE | Distinguish spatial from realization variability; use common reference normalization and tails. |
+| 2 | Spectra, correlations, structure functions, flatness | Document physical distances, mean removal, spectral support, bins, units and resolution. |
+| 3 | Divergence, vorticity, Helmholtz fractions, spectral covariance, pressure–dilatation, dissipation | Specify derivative operator and boundary handling; do not interpret a velocity Helmholtz fraction as a density-weighted kinetic-energy fraction. |
+| 4 | Favre-filtered SGS stress, deformation work, baropycnal work, filtered pressure–dilatation | Specify filter kernel, width, boundary handling, commutation assumptions and resolved scale. |
+| 5 | Population fidelity, coverage, diversity, training memorization, conditional consistency, reference uncertainty | Unpaired ensembles by default; distinguish training references from held-out references and use independent trajectories or decorrelated blocks. |
+
+## Energy conventions
+
+Reynolds velocity fluctuation energy (legacy): k_R = <|u - <u>|^2>/2, in m^2/s^2.
+
+Favre mean velocity: u_tilde = <rho u>/<rho>. Favre TKE: k_F = <rho |u - u_tilde|^2>/(2 <rho>), in m^2/s^2.
+
+Total kinetic energy per volume: K = <rho |u|^2>/2, in J/m^3. The density-weighted turbulent spectrum of sqrt(rho)(u-u_tilde) integrates to <rho> k_F only with complete Fourier-energy accounting (including its possibly nonzero zero mode). Preserve legacy velocity spectra under separate identifiers.
+
+## Transfers (planned)
+
+For a qualified filter F_l, use bar(q)=F_l(q), tilde(u_i)=bar(rho u_i)/bar(rho).
+SGS stress tau_ij=bar(rho u_i u_j)-bar(rho) tilde(u_i) tilde(u_j).
+Deformation work Pi=-tau_ij partial_j tilde(u_i).
+Baropycnal work Lambda=(partial_j bar(p)/bar(rho)) [bar(rho u_j)-bar(rho) bar(u_j)].
+Resolved pressure–dilatation P=bar(p) div(bar(u)). All three rates have units W/m^3. Positive Pi+Lambda denotes net forward interscale kinetic-energy transfer; positive P is a resolved kinetic-energy source (internal-energy sink) with this sign convention. P is conversion, not interscale transfer. Do not assert a complete filtered balance without checking commutation, viscous, forcing and transport terms.
+
+## Comparison protocol
+
+For scalar observables and distributions, report physical errors and reference-normalized errors (with explicit denominators and undefined zero denominators), curve discrepancies on common support, and reference-to-reference uncertainty at matched ensemble sizes. Do not pair independently generated snapshots with arbitrary reference snapshots. Negative controls include spectrum-matched Gaussian and phase-randomized fields, channel shuffling, smoothing, and duplicated training samples. Check their admissibility separately.
+
+B0 implements data contracts and elementary averaging only; the six evaluation levels above are the agreed scientific scope, not implemented metrics.

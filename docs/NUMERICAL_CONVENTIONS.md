@@ -1,0 +1,27 @@
+# Numerical conventions — B0
+
+## Representation and support
+
+Coordinates are in metres. Core field values are dimensional SI. Units are explicit canonical labels (not an automatic unit-conversion system). The conservative names rho, rhou, rhov, rhow, rhoE require respectively kg/m^3, kg/(m^2*s) for each momentum component, and J/m^3. They are scalar fields on node or cell support. Additional fields declare their SI unit and support explicitly. No EOS parameters, physical scales, periodicity, or regime values are inferred.
+
+ML standardized tensors must be inverse-standardized and physically dimensionalized in an adapter. Record original representation, scales and transformations in provenance. Future adapters must validate those transformations before use.
+
+Mesh coordinates have shape [N,D], D=2 or 3. B0 accepts node-based data and homogeneous cell connectivity, with optional positive physical quadrature measures for node and cell support. Mixed elements and surface/face fields are not supported by this initial contract. In 3D, weights represent volume in m^3; in 2D, area in m^2. The caller must qualify weights, mesh topology and periodic identification; structural checks alone do not qualify a numerical discretization. Periodic lengths, when known, are a tuple with positive lengths for periodic axes and None for nonperiodic axes. A missing tuple means unknown periodicity.
+
+Arrays are retained without copying large fields where possible. Frozen dataclasses prevent attribute reassignment, not in-place mutation of underlying arrays or mappings. Treat them as read-only after construction.
+
+## Averaging
+
+For an explicitly supplied physical quadrature measure w_i, integrate q as sum_i w_i q_i and compute the spatial mean as sum_i w_i q_i / sum_i w_i. The leading array dimension is the declared spatial support; trailing axes are components. Arithmetic averaging is justified only after verifying uniform physical weights. Missing weights are an error, not permission to assume them.
+
+Favre mean is the weighted mean with weights w_i rho_i, requiring finite strictly positive scalar density with matching support and the canonical density unit. A population mean gives equal weight to each realization, not each node. A spatial PDF over multiple realizations should be a mixture of normalized physical measures with equal realization weight. Pooled node weighting is only equivalent when all realizations have equal uniform measures and equal node counts.
+
+Use float64 reductions and reject nonfinite inputs to averaging kernels. The data contract deliberately preserves nonfinite state values, so future admissibility diagnostics can report them. Never silently omit them from a population denominator. Missing/invalid diagnostics must report explicit status and counts at the evaluation layer.
+
+## Cartesian and spectral backends (B1)
+
+Qualify uniform Cartesian spacing, coordinate mapping, periodic duplicate endpoints, and physical lengths before using FFT or periodic differences. Duplicate endpoint mismatch is a separate observable; excluding duplicate planes must not hide a violation. Keep zero modes, spherical cutoffs, out-of-sphere contributions and ambiguous even-grid Nyquist planes explicit. Preserve exact legacy spectral support for parity, then introduce distinct new metric identifiers. Use rad/m for physical angular wavenumber. Never interpret a spectrum as a density-weighted kinetic-energy spectrum unless the transformed field and normalization establish this.
+
+## Verification
+
+Separate analytical verification, numerical regression to a pinned source, and physical discrimination. Set tolerances per operator and numerical precision. B0 does not qualify gradient, FFT, filter, mesh volume or EOS implementations.
