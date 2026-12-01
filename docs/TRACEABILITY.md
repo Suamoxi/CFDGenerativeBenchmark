@@ -5,8 +5,10 @@ Extraction baseline: [GraphAttention aa818432](https://github.com/Suamoxi/GraphA
 | Upstream path | Candidate | Destination / status |
 | --- | --- | --- |
 | src/graph_attention/data/contracts.py | Mesh, Sample, ReferenceScales | B0 conceptual reuse; NumPy contracts independently implemented |
-| src/graph_attention/data/nondimensionalization.py | ConvectiveNondimensionalizer | B0.5 adapter candidate |
-| src/graph_attention/data/avbp.py | AVBPHDF5Dataset | B0.5 adapter candidate |
+| src/graph_attention/data/nondimensionalization.py | ConvectiveNondimensionalizer.field_scale | B0.5 SI conversion; NumPy reimplementation for five conservative fields |
+| src/graph_attention/data/avbp.py | AVBP_FIELD_CATALOG, _read_coordinates, _normalize_hex_connectivity | B0.5 native AVBP reader, preserving invalid fields deliberately |
+| src/graph_attention/data/case_definition.py | load_case_definition | B0.5 explicit known SI reference and regime records; no inferred EOS |
+| scripts/generate_generative.py | _generate_test_population, _manifest_reference_ids | B0.5 packed nondimensional tensors and independent IDs, strict manifest checks |
 | src/graph_attention/data/periodic_endpoints.py | reduce_cartesian_endpoints | B1.1 candidate |
 | src/graph_attention/evaluation/spectra_3d.py | CartesianGrid3D, infer_cartesian_grid_3d, sample_velocity_energy_spectra_3d | B1.1/B1.4 candidates |
 | scripts/audit_m49_global_integrals.py | native_quadrature, snapshot_record | B1.2 candidate; uniform hex assumption |
@@ -29,3 +31,10 @@ B0 averaging routines are new elementary kernels implementing the agreed physica
 - Executed `python -m pytest -q` against local copies of the three package modules, test module and pyproject.toml; all five Git blob hashes matched the committed tree.
 - Result: 17 passed. Python 3.13.5, NumPy 2.3.5, pytest 9.0.2.
 - This was a source-tree test, not a package-installation test, and Python 3.13 is outside the declared initial support range. Re-run after installing in a Python 3.11 or 3.12 environment. No cluster artifacts, AVBP adapter, legacy regression or physical discrimination tests were exercised.
+
+## B0.5 verification record
+
+- Audited GraphAttention baseline remains aa818432. Current reader supports the fixed-mesh, unpaired, five-channel generation format (no legacy shared IDs or conditional pairing).
+- Executed `python -m pytest -q` against the source tree including both optional readers. Result: 33 passed, 0 skipped (17 foundation + 16 adapter cases), including real HDF5 and torch.save synthetic fixtures and the qualification CLI subprocess.
+- Environment: Python 3.13.5, NumPy 2.3.5, PyTorch 2.10.0+cpu, h5py 3.15.1, PyYAML 6.0.3, pytest 9.0.2. All ten source/test/example/pyproject Git blob hashes matched the staged repository tree. Python 3.13 is outside the declared initial support range; no supported-version installation test was performed.
+- Real cluster files were not accessed. Exact native node order, source case file identity, mesh policy and archive identity must be established for each real campaign. Reduced periodic meshes require B1.1 mapping before native-reference alignment. No native quadrature or scientific metric parity has been claimed.

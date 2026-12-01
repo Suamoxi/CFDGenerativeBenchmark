@@ -4,7 +4,7 @@
 
 Coordinates are in metres. Core field values are dimensional SI. Units are explicit canonical labels (not an automatic unit-conversion system). The conservative names rho, rhou, rhov, rhow, rhoE require respectively kg/m^3, kg/(m^2*s) for each momentum component, and J/m^3. They are scalar fields on node or cell support. Additional fields declare their SI unit and support explicitly. No EOS parameters, physical scales, periodicity, or regime values are inferred.
 
-ML standardized tensors must be inverse-standardized and physically dimensionalized in an adapter. Record original representation, scales and transformations in provenance. Future adapters must validate those transformations before use.
+ML standardized tensors must be inverse-standardized and physically dimensionalized in an adapter. Record original representation, scales and transformations in provenance. B0.5 reads the current already inverse-standardized GraphAttention tensors and applies the explicit M3.3 physical scales only. See [input adapters](INPUT_ADAPTERS.md). A file containing only standardized tensors is rejected.
 
 Mesh coordinates have shape [N,D], D=2 or 3. B0 accepts node-based data and homogeneous cell connectivity, with optional positive physical quadrature measures for node and cell support. Mixed elements and surface/face fields are not supported by this initial contract. In 3D, weights represent volume in m^3; in 2D, area in m^2. The caller must qualify weights, mesh topology and periodic identification; structural checks alone do not qualify a numerical discretization. Periodic lengths, when known, are a tuple with positive lengths for periodic axes and None for nonperiodic axes. A missing tuple means unknown periodicity.
 

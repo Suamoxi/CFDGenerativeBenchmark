@@ -15,8 +15,8 @@
 | B5 | Negative controls, reference uncertainty, coverage, conditional calibration | Controlled defect discrimination; independent reference sampling |
 | B6 | Unstructured numerical backends | Mesh refinement, quadrature and gradient convergence across geometries |
 
-**Current scope:** B0.1–B0.4 source and tests added. All 17 tests passed in a Python 3.13.5 source-tree check; this is outside the initial Python 3.11/3.12 support range. Package installation and execution in the supported environment remain required before marking the gate passed. No adapters, metric extraction, GraphAttention parity or reference dataset qualification yet.
+**Current scope:** B0.1–B0.5 source and tests added. All 33 tests passed in a Python 3.13.5 source-tree check, including 16 input-adapter cases with synthetic HDF5/torch.save artifacts. Supported-version installation and a real native-reference alignment check remain required before marking B0 complete. No metric extraction, legacy metric parity, or real reference dataset qualification yet. B1.1 must provide a qualified periodic endpoint mapping for reduced M49 meshes.
 
 V0.1 requires B0 and B1, including real-artifact regression. V0.2 adds B2–B3; V0.3 adds B4–B5. V1.0 requires validated B6 support, not merely a mesh-agnostic interface.
 
-Open inputs for B0.5: representative frozen GraphAttention generation artifact, matching mesh/configuration/reference metadata, and native AVBP snapshot. For B2 obtain actual mixture/EOS definitions; for B4 audit physical filters in dnstoles. For B5 determine snapshot frequency and decorrelation.
+Open qualification for B0.5: run examples/verify_adapters.py on a representative frozen original-order (keep-policy) GraphAttention generation artifact, matching split manifest, mesh/configuration/reference metadata, and native AVBP snapshot. Compare several reference realizations before qualifying a real campaign. For reduced artifacts, complete B1.1 first. For B2 obtain actual mixture/EOS definitions; for B4 audit physical filters in dnstoles. For B5 determine snapshot frequency and decorrelation.
