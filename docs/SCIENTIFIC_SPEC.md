@@ -12,7 +12,7 @@ The initial nonreacting state consists of density rho, momentum densities rhou/r
 
 Additional named fields are permitted. Partial states are representable; each diagnostic declares its own prerequisites. Invalid physical states must remain observable. Structural errors (inconsistent support, units, geometry) are rejected.
 
-## Evaluation hierarchy (planned metric identifiers)
+## Evaluation hierarchy
 
 | Level | Observables | Scientific conventions |
 | --- | --- | --- |
@@ -43,4 +43,4 @@ Resolved pressure–dilatation P=bar(p) div(bar(u)). All three rates have units 
 
 For scalar observables and distributions, report physical errors and reference-normalized errors (with explicit denominators and undefined zero denominators), curve discrepancies on common support, and reference-to-reference uncertainty at matched ensemble sizes. Do not pair independently generated snapshots with arbitrary reference snapshots. Negative controls include spectrum-matched Gaussian and phase-randomized fields, channel shuffling, smoothing, and duplicated training samples. Check their admissibility separately.
 
-B0 implements data contracts and elementary averaging only; the six evaluation levels above are the agreed scientific scope, not implemented metrics.
+B0 provides data contracts and input adapters. B1.1 qualifies periodic Cartesian geometry and volume weights. B1.2 implements the conservative subset of level 0 (finite states, density/internal-energy checks, global integrals and duplicate endpoint audit); EOS-dependent admissibility remains B2. See [conservative diagnostics](CONSERVATIVE_DIAGNOSTICS.md). Other evaluation levels above are the agreed scientific scope, not claims of implemented or qualified metrics.
