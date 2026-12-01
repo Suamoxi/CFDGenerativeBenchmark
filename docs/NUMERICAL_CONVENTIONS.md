@@ -18,6 +18,10 @@ Favre mean is the weighted mean with weights w_i rho_i, requiring finite strictl
 
 Use float64 reductions and reject nonfinite inputs to averaging kernels. The data contract deliberately preserves nonfinite state values, so future admissibility diagnostics can report them. Never silently omit them from a population denominator. Missing/invalid diagnostics must report explicit status and counts at the evaluation layer.
 
+## Statistical diagnostics (B1.3)
+
+Physical measures are normalized per realization, then each available realization receives equal weight. Marginal moments use population variance (ddof=0), standardized central skewness and non-excess kurtosis; constant fields have undefined skewness/kurtosis. Weighted quantiles use the inverse empirical CDF, not the legacy interpolated NumPy quantiles. Histograms use explicit common SI bin edges, retain tail probability and do not renormalize the interior. Covariance uses one complete co-located vector sample per realization. Report within/between/pooled variance and covariance separately. No invalid point is dropped; unavailable realizations and subset comparisons are explicitly identified. Exact weighted empirical W1 is evaluated on supplied samples; large spatial population W1 can use a fixed number of midpoint empirical quantiles per realization, with approximation explicitly labeled. See [statistical diagnostics](STATISTICAL_DIAGNOSTICS.md).
+
 ## Conservative diagnostics (B1.2)
 
 Use the complete co-located five-field SI conservative state. Retain the legacy M47 stored-count fractions and provide physical-measure fractions with explicit denominators. Finite negative raw densities and energies remain in algebraic conserved integrals; nonfinite or undefined derived fields invalidate their own full-domain integrals. Do not mask invalid nodes to report a partial integral as a full-domain integral. For an endpoint-inclusive mesh report both native and retained analysis views with the endpoint audit; reduced artifacts have no independently observed duplicate planes. See [conservative diagnostics](CONSERVATIVE_DIAGNOSTICS.md) for precise support and missing-data rules.
