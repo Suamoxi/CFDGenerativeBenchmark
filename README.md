@@ -27,7 +27,13 @@ Tests needing optional dependencies are skipped if those dependencies are not in
 ## Run the integrated benchmark
 
 Install plotting support if needed: `python -m pip install -e '.[dev,avbp,graphattention,plots]'`.
-Copy `examples/hit_benchmark_config.json`, replace the paths, physical box lengths, shape and endpoint policy with audited run metadata, and run:
+For the documented default M49 periodic DiNAT epoch-1000 Heun-50 validation campaign, a [preconfigured preset](configs/m49_periodic_e1000.json) is provided. Confirm the saved artifact exists and qualify the native reference alignment using the run guide. The preset is derived from the source launcher and case metadata, not a direct inspection of cluster files.
+
+~~~bash
+python -m cfdbenchmark --config configs/m49_periodic_e1000.json --output results/m49_periodic_e1000 --plots --hash-artifact
+~~~
+
+For other campaigns, copy `examples/hit_benchmark_config.json`, replace source-dependent values with audited run metadata, and run:
 
 ~~~bash
 python -m cfdbenchmark --config hit_benchmark.json --output results/hit_run --plots

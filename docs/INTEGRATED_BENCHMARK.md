@@ -11,10 +11,26 @@ Use Python 3.11 or 3.12 and the existing compatible PyTorch environment.
 ~~~bash
 python -m pip install -e '.[dev,avbp,graphattention,plots]'
 python -m pytest -q
-cp examples/hit_benchmark_config.json hit_benchmark.json
 ~~~
 
-Edit hit_benchmark.json before running. The example uses a 33^3 stored / 32^3 unique mesh and the periodic_quotient policy only as an example; the physical lengths are deliberately null. Replace every source-dependent value with the actual frozen source configuration. Paths can be absolute or relative to the JSON file.
+### Preconfigured M49 periodic campaign
+
+`configs/m49_periodic_e1000.json` is ready to use for the documented default M49 periodic relative-only DiNAT campaign, epoch 1000, Heun 50 steps, seed 5678, validation split. It uses the training directory's frozen dataset_split_manifest.json and the original AVBP mesh, source shape 33^3, periodic_quotient (32^3 retained nodes), and box lengths 0.0005668079275737893 m on each axis. These values come from the inspected GraphAttention commit `3a54efb1d707e5a4b885ecc9ef325639ff12642b`:
+
+- [Periodic evaluation launcher](https://github.com/Suamoxi/GraphAttention/blob/3a54efb1d707e5a4b885ecc9ef325639ff12642b/scripts/slurm/m49_dinat_periodic_eval.slurm#L12-L29): default run directory, epoch list and step count.
+- [Training launcher](https://github.com/Suamoxi/GraphAttention/blob/3a54efb1d707e5a4b885ecc9ef325639ff12642b/scripts/slurm/m49_full_dit_train.slurm#L13-L54): endpoint policy and source data config.
+- [Generation evaluator](https://github.com/Suamoxi/GraphAttention/blob/3a54efb1d707e5a4b885ecc9ef325639ff12642b/scripts/evaluate_m49_generation.py#L178-L231): artifact naming and training manifest location; [mesh qualification](https://github.com/Suamoxi/GraphAttention/blob/3a54efb1d707e5a4b885ecc9ef325639ff12642b/scripts/evaluate_m49_generation.py#L257-L288).
+- [HIT case](https://github.com/Suamoxi/GraphAttention/blob/3a54efb1d707e5a4b885ecc9ef325639ff12642b/cases/HIT_LES_FORCED.yaml) and [AVBP data config](https://github.com/Suamoxi/GraphAttention/blob/3a54efb1d707e5a4b885ecc9ef325639ff12642b/configs/data/hit_3d_avbp.yaml): L_ref is explicitly the periodic box side; the case and data config blobs match the earlier audited extraction baseline aa818432.
+
+The default paths and metadata are source-derived, not verified cluster-file identities. Confirm that the selected generation exists, its run's resolved_config.yaml matches the preset, and several native reference alignment checks pass. No fallback to a different epoch or model is implicit.
+
+~~~bash
+python -m cfdbenchmark --config configs/m49_periodic_e1000.json --output results/m49_periodic_e1000 --plots --hash-artifact
+~~~
+
+### Other campaigns
+
+Copy `examples/hit_benchmark_config.json` to your own `hit_benchmark.json` and edit the actual source values. The generic example uses a 33^3 stored / 32^3 unique mesh and the periodic_quotient policy only as an example; its physical lengths are deliberately null. Paths can be absolute or relative to the JSON file.
 
 | Input | Meaning |
 | --- | --- |
