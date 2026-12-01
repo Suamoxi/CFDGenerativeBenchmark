@@ -12,7 +12,14 @@ from .multiscale import (
     snapshot_multiscale_statistics, velocity_energy_spectrum, velocity_spatial_statistics,
 )
 
+from .compressibility import (
+    divcurl_statistics, helmholtz_covariance, helmholtz_decomposition,
+    snapshot_compressibility_statistics, velocity_wrap_statistics,
+)
+
 __all__ = [
+    "divcurl_statistics", "helmholtz_covariance", "helmholtz_decomposition",
+    "snapshot_compressibility_statistics", "velocity_wrap_statistics",
     "compare_multiscale_statistics", "population_multiscale_statistics", "scalar_spectrum",
     "snapshot_multiscale_statistics", "velocity_energy_spectrum", "velocity_spatial_statistics",
     "conservative_report", "periodic_conservative_report", "compare_global_integrals",

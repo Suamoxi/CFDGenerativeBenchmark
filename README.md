@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0 foundation and B1.1–B1.4 implemented: Cartesian operators, conservative diagnostics, statistical comparisons, spectra and periodic velocity spatial statistics. All 104 tests passed in a Python 3.13.5 source-tree check. Manufactured comparisons of the overlapping M47–M50 and legacy spectral/spatial conventions passed. Real-artifact and supported-version qualification remain open.
+**Status:** B0 foundation and B1.1–B1.5 implemented, including conservative diagnostics, population statistics, multiscale diagnostics and periodic velocity compressibility/covariance. All 127 tests passed in a Python 3.13.5 source-tree check. Fifty additional manufactured comparisons to the historical M47/M49 differential and spectral conventions passed. Real-artifact and supported-version qualification remain open.
 
 ## Development setup
 
@@ -35,5 +35,6 @@ Tests needing optional dependencies are skipped if those dependencies are not in
 - [Conservative admissibility and global integrals](docs/CONSERVATIVE_DIAGNOSTICS.md)
 - [Weighted statistics and population comparisons](docs/STATISTICAL_DIAGNOSTICS.md)
 - [Spectra and spatial statistics](docs/MULTISCALE_DIAGNOSTICS.md)
+- [Compressibility, Helmholtz decomposition and Fourier covariance](docs/COMPRESSIBILITY_DIAGNOSTICS.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).
