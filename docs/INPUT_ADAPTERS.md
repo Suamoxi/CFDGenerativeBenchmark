@@ -42,7 +42,7 @@ first = next(iter(generated))
 rho = first.fields["rho"].values  # kg/m^3
 ~~~
 
-Only use the example once the provenance assertion is true. The current reader accepts a supplied already-qualified reduced mesh of the exact native retained order, but cannot reconstruct it from an endpoint-inclusive AVBP archive. The current real-data example requires keep policy (original native order). Automatic drop_max/periodic_quotient mapping and volume quadrature belong to B1.1. Legacy shared-ID, variable-mesh, paired or standardized-only artifacts are not supported.
+Only use the example once the provenance assertion is true. The reader accepts a supplied already-qualified reduced mesh in exact native retained order. B1.1 reconstructs this mesh explicitly from the original endpoint-inclusive AVBP archive: see [Cartesian operators](CARTESIAN_OPERATORS.md). The real-data example accepts keep, drop_max and periodic_quotient; reduced policies require explicit source shape and periodic lengths. Legacy shared-ID, variable-mesh, paired or standardized-only artifacts are not supported.
 
 ## Native AVBP
 
@@ -65,9 +65,9 @@ native = avbp_population(
 
 This mapping is explicit; it does not automatically pair with generated IDs or verify reference independence. The caller provides qualified physical measures when using integration/averaging.
 
-## Real-data check (original native order)
+## Real-data check (native or reduced order)
 
-Use the generation directory from a keep-policy M49 run; inspect its resolved_config.yaml and frozen manifest for the actual source mesh, case file and validation IDs. Supply the native AVBP snapshot that corresponds to a chosen reference ID. The script compares the five dimensional fields pointwise, with tolerance relative to the native value plus a scale-dependent absolute tolerance. Defaults are starting regression tolerances for FP32 artifacts, not universally qualified tolerances.
+Use the generation directory from an M49 run; inspect its resolved_config.yaml and frozen manifest for the actual source mesh, case file and validation IDs. Supply the native AVBP snapshot that corresponds to a chosen reference ID. The script compares the five dimensional fields pointwise, with tolerance relative to the native value plus a scale-dependent absolute tolerance. Defaults are starting regression tolerances for FP32 artifacts, not universally qualified tolerances.
 
 ~~~bash
 python examples/verify_adapters.py \
@@ -81,7 +81,7 @@ python examples/verify_adapters.py \
   --mesh-order-provenance "M49 keep policy, checked frozen run config"
 ~~~
 
-The example prints a JSON report, including each channel's maximum absolute SI and nondimensional error, and exits nonzero on mismatch. Run it for multiple reference IDs before qualifying a real campaign. It tests pointwise SI/ordering agreement, not EOS, periodicity, quadrature or statistical fidelity. Unknown physical metadata must remain unknown until qualified.
+The example prints a JSON report, including each channel's maximum absolute SI and nondimensional error, and exits nonzero on mismatch. Run it for multiple reference IDs before qualifying a real campaign. By default it tests pointwise SI/ordering agreement without quadrature qualification. For an explicitly qualified periodic box, also pass `--endpoint-policy keep` (or `drop_max` / `periodic_quotient` matching the actual run), `--source-shape NX NY NZ`, and `--periodic-lengths LX LY LZ` in metres. The report additionally records the qualified volume and native reference duplicate-endpoint audit. Reduced comparisons require exact matching finite duplicates before restriction. These checks do not qualify EOS or statistical fidelity. Unknown physical metadata must remain unknown until qualified.
 
 ## Verification status
 
