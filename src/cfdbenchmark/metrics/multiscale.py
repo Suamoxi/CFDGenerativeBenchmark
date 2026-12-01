@@ -375,6 +375,12 @@ def population_multiscale_statistics(population: Population, grid: PeriodicCarte
     fields = _fields(fields)
     shells = _shells(grid.shape, grid.spacing, num_k_bins)
     rows = [_snapshot(s, grid, policy, fields, shells, max_lag, include_velocity) for s in population]
+    return _summarize_multiscale(population, grid, policy, fields, shells, rows, max_lag, include_velocity)
+
+
+def _summarize_multiscale(population, grid, policy, fields, shells, rows, max_lag, include_velocity):
+    """Aggregate previously computed scale-dependent reports."""
+    num_k_bins = len(shells.counts)
     case = rows[0]["case_id"]
     if any(r["case_id"] != case for r in rows):
         raise ValueError("population contains multiple case IDs")

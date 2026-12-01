@@ -240,6 +240,11 @@ def population_statistics(population: Population, fields: Sequence[str], **kwarg
     """Equal-realization mixture; process each snapshot once, retain descriptors."""
     names = tuple(fields)
     rows = [snapshot_statistics(s, names, **kwargs) for s in population]
+    return _summarize_statistics(population, names, rows, covariance=kwargs.get("covariance", True))
+
+
+def _summarize_statistics(population, names, rows, *, covariance=True):
+    """Aggregate already evaluated snapshots without another field-loading pass."""
     case_id, = _identity(rows, ("case_id",))
     summary = {}
     for name in names:
@@ -273,7 +278,7 @@ def population_statistics(population: Population, fields: Sequence[str], **kwarg
     cov_rows = [r["covariance"] for r in rows if r["covariance"] is not None
                 and r["covariance"]["status"] == "ok"]
     cov = None
-    if kwargs.get("covariance", True):
+    if covariance:
         cov = dict(total_count=len(rows), available_count=len(cov_rows),
                    unavailable_count=len(rows)-len(cov_rows), mixture=None)
         if cov_rows:

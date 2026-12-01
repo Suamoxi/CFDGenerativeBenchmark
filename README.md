@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0 foundation and B1.1–B1.5 implemented, including conservative diagnostics, population statistics, multiscale diagnostics and periodic velocity compressibility/covariance. All 127 tests passed in a Python 3.13.5 source-tree check. Fifty additional manufactured comparisons to the historical M47/M49 differential and spectral conventions passed. Real-artifact and supported-version qualification remain open.
+**Status:** B0 and B1.1–B1.6 implemented, including an integrated offline periodic HIT evaluator, reference-standardized coverage diagnostics and JSON/CSV/optional plot reporting. All 136 tests passed in a Python 3.13.5 source-tree check. Real M49/M50 artifact parity, supported-version installation and production-scale qualification remain open; V0.1 is not yet a qualified release.
 
 ## Development setup
 
@@ -24,6 +24,17 @@ python -m pytest -q
 
 Tests needing optional dependencies are skipped if those dependencies are not installed.
 
+## Run the integrated benchmark
+
+Install plotting support if needed: `python -m pip install -e '.[dev,avbp,graphattention,plots]'`.
+Copy `examples/hit_benchmark_config.json`, replace the paths, physical box lengths, shape and endpoint policy with audited run metadata, and run:
+
+~~~bash
+python -m cfdbenchmark --config hit_benchmark.json --output results/hit_run --plots
+~~~
+
+Use a new output directory. The CLI consumes existing saved fields only; it does not restore a model or generate samples. See the [run and qualification guide](docs/INTEGRATED_BENCHMARK.md).
+
 ## Documentation
 
 - [Scientific specification](docs/SCIENTIFIC_SPEC.md)
@@ -36,5 +47,6 @@ Tests needing optional dependencies are skipped if those dependencies are not in
 - [Weighted statistics and population comparisons](docs/STATISTICAL_DIAGNOSTICS.md)
 - [Spectra and spatial statistics](docs/MULTISCALE_DIAGNOSTICS.md)
 - [Compressibility, Helmholtz decomposition and Fourier covariance](docs/COMPRESSIBILITY_DIAGNOSTICS.md)
+- [Integrated HIT benchmark and cluster usage](docs/INTEGRATED_BENCHMARK.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).
