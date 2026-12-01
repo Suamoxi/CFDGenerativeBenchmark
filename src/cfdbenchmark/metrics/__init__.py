@@ -7,7 +7,14 @@ from .statistics import (
     weighted_histogram, weighted_moments, weighted_quantiles,
 )
 
+from .multiscale import (
+    compare_multiscale_statistics, population_multiscale_statistics, scalar_spectrum,
+    snapshot_multiscale_statistics, velocity_energy_spectrum, velocity_spatial_statistics,
+)
+
 __all__ = [
+    "compare_multiscale_statistics", "population_multiscale_statistics", "scalar_spectrum",
+    "snapshot_multiscale_statistics", "velocity_energy_spectrum", "velocity_spatial_statistics",
     "conservative_report", "periodic_conservative_report", "compare_global_integrals",
     "compare_population_statistics", "compare_scalar_observations", "population_statistics",
     "snapshot_statistics", "wasserstein_1d", "weighted_covariance", "weighted_histogram",
