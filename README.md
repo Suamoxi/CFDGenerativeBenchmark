@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0 foundation implemented in source; verification and input adapters remain to be completed. No standalone scientific benchmark result or GraphAttention parity is claimed yet.
+**Status:** B0 foundation implemented; 17 foundation tests passed in a Python 3.13.5 source-tree check. Supported Python 3.11/3.12 installation and test qualification, and input adapters, remain open. No standalone scientific benchmark result or GraphAttention parity is claimed yet.
 
 ## Development setup
 

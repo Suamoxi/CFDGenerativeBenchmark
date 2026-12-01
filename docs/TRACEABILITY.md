@@ -22,3 +22,10 @@ Extraction baseline: [GraphAttention aa818432](https://github.com/Suamoxi/GraphA
 | src/graph_attention/tasks/sr0_evaluation.py | ensemble_point_proxy_metrics | Track C candidate only; point sampling is not an LES filter |
 
 B0 averaging routines are new elementary kernels implementing the agreed physical measure conventions; no upstream metric code has been extracted. Tests in tests/test_foundation.py cover the new contracts and averaging. Future migrations must record source commit/path/function, definition, changes, regression tolerances and executed verification evidence.
+
+## B0 verification record
+
+- Source commit: `8b77e232e1ff820de400faeb2ec70ef159c5c763`.
+- Executed `python -m pytest -q` against local copies of the three package modules, test module and pyproject.toml; all five Git blob hashes matched the committed tree.
+- Result: 17 passed. Python 3.13.5, NumPy 2.3.5, pytest 9.0.2.
+- This was a source-tree test, not a package-installation test, and Python 3.13 is outside the declared initial support range. Re-run after installing in a Python 3.11 or 3.12 environment. No cluster artifacts, AVBP adapter, legacy regression or physical discrimination tests were exercised.

@@ -15,7 +15,7 @@
 | B5 | Negative controls, reference uncertainty, coverage, conditional calibration | Controlled defect discrimination; independent reference sampling |
 | B6 | Unstructured numerical backends | Mesh refinement, quadrature and gradient convergence across geometries |
 
-**Current scope:** B0.1–B0.4 source and tests added. Test execution and review are required before marking the gate passed. No adapters, metric extraction, GraphAttention parity or reference dataset qualification yet.
+**Current scope:** B0.1–B0.4 source and tests added. All 17 tests passed in a Python 3.13.5 source-tree check; this is outside the initial Python 3.11/3.12 support range. Package installation and execution in the supported environment remain required before marking the gate passed. No adapters, metric extraction, GraphAttention parity or reference dataset qualification yet.
 
 V0.1 requires B0 and B1, including real-artifact regression. V0.2 adds B2–B3; V0.3 adds B4–B5. V1.0 requires validated B6 support, not merely a mesh-agnostic interface.
 
