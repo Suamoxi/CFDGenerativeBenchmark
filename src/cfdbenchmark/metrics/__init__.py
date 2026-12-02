@@ -18,13 +18,13 @@ from .compressibility import (
 )
 
 from .thermodynamics import (
-    EOS_MODEL, THERMODYNAMIC_UNITS, augment_snapshot_thermodynamics,
+    EOS_MODEL, TABULATED_EOS_MODEL, THERMODYNAMIC_UNITS, augment_snapshot_thermodynamics,
     compare_native_thermodynamics, configure_case_thermodynamics,
     reconstruct_thermodynamics, thermodynamic_report,
 )
 
 __all__ = [
-    "EOS_MODEL", "THERMODYNAMIC_UNITS", "augment_snapshot_thermodynamics",
+    "EOS_MODEL", "TABULATED_EOS_MODEL", "THERMODYNAMIC_UNITS", "augment_snapshot_thermodynamics",
     "compare_native_thermodynamics", "configure_case_thermodynamics",
     "reconstruct_thermodynamics", "thermodynamic_report",
     "divcurl_statistics", "helmholtz_covariance", "helmholtz_decomposition",

@@ -1,0 +1,12 @@
+{
+  "case_id": "HIT_LES_FORCED",
+  "model": "tabulated_ideal_gas",
+  "parameters": {},
+  "provenance": "HIT_LES_FORCED/RUN: AIR, nonreactive, real_gas=no, transport=computed; cluster species database SHA256 matches source template; user-reported solut_hit_00010510.h5 (35937 points, T=297.5774 to 301.99945 K) matched p and T with Ru=8.3143 and e=H_s/W-R*T, no additional energy offset. Sound speed, entropy, wider temperature ranges and exact AVBP version not independently qualified.",
+  "avbp_species_database": {
+    "path": "/scratch/coop/theret/HIT_LES_FORCED/RUN/species_database.dat",
+    "sha256": "4d41e4bad08f277276681fa73d19e7d55bf311b6e60ecd1190598e2866ac82fd",
+    "species": "AIR",
+    "universal_gas_constant_J_mol_K": 8.3143
+  }
+}
