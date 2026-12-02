@@ -53,7 +53,7 @@ if report["status"] == "ok":
 
 The report protocol is favre_velocity_si_v1. Keys include support, physical_measure, measure_unit, mass_measure, mass_measure_unit, mean_density_kg_m3, reynolds, favre, turbulent_mass_flux_kg_m2_s, mass_weighted_fluctuation_mean_m_per_s, and kinetic_energy. Each of the latter energy representations contains total, bulk, fluctuation, closure_error. The relative closure residual is recorded separately.
 
-B2.2b will transform sqrt(rho)*(u-u_tilde) on a qualified periodic grid. It must use the same domain Favre mean without subtracting the transformed field's own spatial mean; that would erase a legitimate Fourier zero-mode contribution. The complete spectral sum must reproduce rho_bar*k_F. No spectral decomposition, joint-PDF or population integration is added in this step.
+B2.2b implements the spectrum of sqrt(rho)*(u-u_tilde) on a qualified periodic grid, using the same domain Favre mean without subtracting the transformed field's own spatial mean. The complete spectral sum reproduces rho_bar*k_F. See [Favre spectra](FAVRE_SPECTRA.md). Joint PDFs and population integration remain subsequent milestones.
 
 ## Verification
 
