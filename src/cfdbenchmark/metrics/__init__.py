@@ -26,7 +26,14 @@ from .thermodynamics import (
 from .favre import favre_velocity_report
 from .favre_spectrum import favre_energy_spectrum, snapshot_favre_energy_spectrum
 
+from .joint_statistics import (
+    DEFAULT_THERMODYNAMIC_PAIRS, weighted_joint_histogram, reference_joint_bins,
+    snapshot_joint_statistics, population_joint_statistics, compare_joint_statistics,
+)
+
 __all__ = [
+    "DEFAULT_THERMODYNAMIC_PAIRS", "weighted_joint_histogram", "reference_joint_bins",
+    "snapshot_joint_statistics", "population_joint_statistics", "compare_joint_statistics",
     "favre_velocity_report", "favre_energy_spectrum", "snapshot_favre_energy_spectrum",
     "EOS_MODEL", "TABULATED_EOS_MODEL", "THERMODYNAMIC_UNITS", "augment_snapshot_thermodynamics",
     "compare_native_thermodynamics", "configure_case_thermodynamics",

@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B1, both B2.1 EOS backends and B2.2a Favre velocity statistics implemented; the user reports all B2.2a tests passed on the cluster (209 expected). B2.2b adds volumetric density-weighted Favre energy spectra with complete zero-mode and Fourier-support accounting. All 26 new spectral tests and 57 preceding Favre/EOS tests passed in an isolated source check. Run the full suite in the supported environment (235 tests expected with all optional dependencies). B2.2c joint statistics and B2.2d integrated evaluation remain next. Native AVBP sound speed, entropy and wider-range alignment remain unqualified. Independent native-reference alignment, historical parity and production-scale qualification remain V0.1 release gates.
+**Status:** B0–B1, both B2.1 EOS backends and B2.2a–b Favre statistics/spectra implemented; the user reports all B2.2b tests passed on the cluster (235 expected). B2.2c adds standalone joint thermodynamic statistics under spatial and mass measures, common reference-defined histogram partitions with explicit tails, covariance and unpaired population comparisons. All 32 new joint-statistics tests passed in an isolated source check. Run the full suite in the supported environment (267 tests expected with all optional dependencies). B2.2d integrated evaluation is next. Native AVBP sound speed, entropy and wider-range alignment remain unqualified. Independent native-reference alignment, historical parity and production-scale qualification remain V0.1 release gates.
 
 ## Development setup
 
@@ -64,5 +64,6 @@ The replay preserves earlier physical observables and input provenance and recor
 - [B2.1 EOS reconstruction and native qualification](docs/THERMODYNAMIC_RECONSTRUCTION.md)
 - [B2.2a Favre velocity statistics and kinetic-energy decomposition](docs/FAVRE_STATISTICS.md)
 - [B2.2b density-weighted Favre energy spectra](docs/FAVRE_SPECTRA.md)
+- [B2.2c joint thermodynamic statistics](docs/JOINT_STATISTICS.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).

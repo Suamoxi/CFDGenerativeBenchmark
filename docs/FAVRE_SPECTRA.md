@@ -55,7 +55,7 @@ The array API takes density [nx,ny,nz], velocity [nx,ny,nz,3] and spacing in met
 
 Successful output protocol is favre_energy_spectrum_si_v1, with field_definition, field_unit, energy_unit, density_unit, shape, spacing_m, mean_density_kg_m3, favre_mean_velocity_m_per_s, favre_tke_m2_s2, direct_fluctuation_energy_J_m3, favre_closure_error_J_m3, relative_favre_closure_error, the standard B1.4 shell coordinates, counts, powers, density, transformed field mean and accounting. Snapshot results additionally carry identity, status, endpoint policy and endpoint audit.
 
-The B1 FFT kernels, Reynolds spectra, original benchmark runner and campaign configuration are unchanged. The integrated population workflow is reserved for B2.2d; B2.2c will first implement thermodynamic joint statistics.
+The B1 FFT kernels, Reynolds spectra, original benchmark runner and campaign configuration are unchanged. B2.2c now implements standalone thermodynamic joint statistics; see [joint statistics](JOINT_STATISTICS.md). The integrated population workflow remains reserved for B2.2d.
 
 ## Numerical verification
 
