@@ -17,7 +17,16 @@ from .compressibility import (
     snapshot_compressibility_statistics, velocity_wrap_statistics,
 )
 
+from .thermodynamics import (
+    EOS_MODEL, THERMODYNAMIC_UNITS, augment_snapshot_thermodynamics,
+    compare_native_thermodynamics, configure_case_thermodynamics,
+    reconstruct_thermodynamics, thermodynamic_report,
+)
+
 __all__ = [
+    "EOS_MODEL", "THERMODYNAMIC_UNITS", "augment_snapshot_thermodynamics",
+    "compare_native_thermodynamics", "configure_case_thermodynamics",
+    "reconstruct_thermodynamics", "thermodynamic_report",
     "divcurl_statistics", "helmholtz_covariance", "helmholtz_decomposition",
     "snapshot_compressibility_statistics", "velocity_wrap_statistics",
     "compare_multiscale_statistics", "population_multiscale_statistics", "scalar_spectrum",

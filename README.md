@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0 and B1.1–B1.7 implemented. B1.7 separates physically scaled conservation, fluctuation and compressibility descriptor spaces, adds zero-mode/energy and spectral-band comparisons, and supports report-only replay. Sixteen new focused tests and a saved-report CLI replay passed in an isolated Python 3.13.5 source check. Run the full suite in the supported environment; native-reference alignment, historical upstream parity and production-scale qualification remain separate gates before tagging V0.1.
+**Status:** B0 and B1.1–B1.7 implemented; the user reports the full 152-test B1 suite passed on the cluster. B2.1 adds an explicit constant-caloric ideal-gas EOS backend, thermodynamic admissibility and native pressure/temperature alignment. All 23 new focused tests passed in an isolated Python 3.13.5 source check. Run the updated full suite in the supported environment (175 tests expected with all optional dependencies). B2.1 is not automatically enabled for existing campaigns; actual solver thermodynamics and real native alignment remain to be established. Native-reference alignment, historical parity and production-scale qualification remain separate V0.1 release gates.
 
 ## Development setup
 
@@ -61,5 +61,6 @@ The replay preserves earlier physical observables and input provenance and recor
 - [Compressibility, Helmholtz decomposition and Fourier covariance](docs/COMPRESSIBILITY_DIAGNOSTICS.md)
 - [Integrated HIT benchmark and cluster usage](docs/INTEGRATED_BENCHMARK.md)
 - [B1.7 grouped diagnostics and report refinement](docs/BENCHMARK_REFINEMENT.md)
+- [B2.1 EOS reconstruction and native qualification](docs/THERMODYNAMIC_RECONSTRUCTION.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).
