@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B1, both B2.1 EOS backends and standalone B2.2a–c Favre statistics/spectra and joint statistics are implemented. The user reports all B2.2b tests passed on the cluster (235 expected). The B2.2d spectral-layout preparation adds automatic mesh-resolution-dependent radial bins as the integrated default, with explicit overrides and complete zero-mode accounting. The 28 focused numerical tests passed in an isolated source check; one additional integrated regression is added but not yet run. Run the full suite in the supported environment (296 tests expected with all optional dependencies). B2.2d full thermodynamic/Favre/joint population integration remains next. Native AVBP sound speed, entropy and wider-range alignment remain unqualified. Independent native-reference alignment, historical parity and production-scale qualification remain V0.1 release gates.
+**Status:** B0–B1, both B2.1 EOS backends, standalone B2.2a–c and shared automatic spectral layout are implemented; the user reports the complete automatic-layout suite passes (296 tests expected). B2.2d adds opt-in integrated thermodynamic, Favre and joint population evaluation, dedicated CSV/plot outputs and a hash-pinned M49 B2 preset. Twelve new integrated regressions are added; the full updated package has not been executed in this environment because direct GitHub checkout is blocked. Run the supported-environment suite (308 tests expected with all optional dependencies). B2 implementation awaits this regression and the frozen-artifact run; B3 compressible spatial diagnostics are next. Native AVBP sound speed, entropy and wider-range alignment remain unqualified. Independent native-reference alignment, historical parity and production-scale qualification remain release gates.
 
 ## Development setup
 
@@ -65,5 +65,16 @@ The replay preserves earlier physical observables and input provenance and recor
 - [B2.2a Favre velocity statistics and kinetic-energy decomposition](docs/FAVRE_STATISTICS.md)
 - [B2.2b density-weighted Favre energy spectra](docs/FAVRE_SPECTRA.md)
 - [B2.2c joint thermodynamic statistics](docs/JOINT_STATISTICS.md)
+- [B2.2d integrated thermodynamic and Favre evaluation](docs/INTEGRATED_B2.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).
+
+## Integrated B2 evaluation
+
+After the full test suite and native EOS qualification, run the separate B2 preset against the existing frozen M49 artifact:
+
+~~~bash
+python -m cfdbenchmark --config configs/m49_periodic_e1000_b2.json --output results/m49_periodic_e1000_b2 --plots --hash-artifact
+~~~
+
+The B1-only preset remains available. The B2 preset enables `options.enable_b2`, uses the qualified `eos_file` and shared automatic spectral bins, and writes an additive `b2` section plus dedicated CSVs/plots. It does not retrain the generator or regenerate snapshots. See [integrated B2](docs/INTEGRATED_B2.md) for all settings, outputs, and qualification limitations.

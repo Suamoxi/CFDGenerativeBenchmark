@@ -58,3 +58,7 @@ B2.2b implements the spectrum of sqrt(rho)*(u-u_tilde) on a qualified periodic g
 ## Verification
 
 The 16 new focused tests cover analytical nonuniform density/measure statistics, full covariance and component moments, energy closure, uniform-density equivalence, constant velocity, Galilean invariance, density and quadrature scaling, permutation invariance, strong-bulk/weak-fluctuation cancellation, node/cell support and area units, missing/invalid conservative fields and weights, numerical mass overflow/underflow and zero energy. The 41 previously tested EOS tests also pass in the isolated verification tree. An additional independent 100-field quadrature regression checks the covariance, TKE, integrated kinetic energy, mass flux and closure. See TRACEABILITY.md for verification scope and limits. Run the complete supported-environment suite (209 expected tests with optional dependencies); no new model assessment or native solver validation is needed for the manufactured Favre checks.
+
+## Population integration
+
+B2.2d uses this direct Favre report on the qualified unique periodic view of every realization. Its component statistics, covariance/correlation, TKE, mass flux and specific/volumetric/integrated energy quantities receive separate unpaired scalar comparisons. The direct B2 kinetic energy is not a replacement of B1.7's historical algebraic remainder. See [integrated B2](INTEGRATED_B2.md).

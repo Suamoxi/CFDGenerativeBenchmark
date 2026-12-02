@@ -147,3 +147,7 @@ python examples/verify_thermodynamics.py \
 ~~~
 
 For the database configuration the script also reads RhoSpecies/AIR and requires exact equality with native rho on the full support, recording invalid/mismatch counts and mass-fraction error. Missing composition data fail qualification rather than imply pure species. No benchmark or generated-field evaluation is executed. Repeat the check on additional native snapshots, especially over a wider thermodynamic range, before claiming general AVBP alignment. Sound speed, entropy, precise solver version and the wider-range native convention remain open. The benchmark integration is deliberately deferred to B2.2; the existing B1 report remains unchanged.
+
+## Integrated evaluation
+
+The B2.2d campaign option `eos_file` is resolved through the same configure_eos adapter as the native qualification example. The report retains the actual resolved SI table, EOS parameters/provenance and hashes of the EOS JSON and any source species database. The native verification remains a separate qualification procedure: the integrated frozen generation artifact does not contain independent native pressure/temperature/composition observations. See [integrated B2](INTEGRATED_B2.md).

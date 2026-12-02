@@ -125,3 +125,7 @@ Supply the B0 Population objects and B1.1 qualified grid explicitly. The engine 
 5. Record numerical tolerances per metric, observed discrepancies and provenance before tagging a qualified V0.1 release.
 
 B1.6 manufactured integration tests and isolated mathematical regression passed previously. B1.7 focused tests and saved-report replay verification passed; the updated full-suite and raw-field integration tests still need to run in the supported environment. Native alignment, same-artifact historical parity, and production memory/runtime remain open. No comparison between model architectures is required for this qualification. See TRACEABILITY.md. The next physics milestone is B2, with explicit EOS parameters, thermodynamic fields, Favre energy and joint statistics.
+
+## Opt-in B2 extension
+
+The existing B1 campaign still runs without `enable_b2`. To include the new B2 diagnostics, add `options.enable_b2=true`, optionally `options.joint_histogram_bins` (default 64), and the explicitly qualified `eos_file`. The `configs/m49_periodic_e1000_b2.json` preset selects the same frozen M49 artifact and the existing AIR EOS JSON. B1 and B2 share the resolved spectral layout and one reference-only calibration pass. Results remain top-level `integrated_periodic_hit_si_v2` with a separate versioned `b2` extension and dedicated output files. B1.7 replay preserves this extension; it cannot synthesize B2 from B1-only saved results. See [integrated B2](INTEGRATED_B2.md) for the numerical and report contract. Run the full suite before using the new preset.

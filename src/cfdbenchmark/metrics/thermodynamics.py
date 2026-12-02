@@ -198,6 +198,11 @@ def augment_snapshot_thermodynamics(snapshot: Snapshot) -> Snapshot:
 
 def thermodynamic_report(snapshot: Snapshot) -> dict:
     """Admissibility counts on the supplied support; missing EOS stays unavailable."""
+    return _thermodynamic_report(snapshot)
+
+
+def _thermodynamic_report(snapshot: Snapshot, *, fields=None) -> dict:
+    """Reuse fields reconstructed from this exact snapshot by the internal caller."""
     tabulated = snapshot.case.eos == TABULATED_EOS_MODEL
     report = dict(protocol="tabulated_ideal_gas_si_v1" if tabulated else "calorically_perfect_gas_si_v1",
                   sample_id=snapshot.sample_id,
@@ -205,7 +210,8 @@ def thermodynamic_report(snapshot: Snapshot) -> dict:
                   eos=snapshot.case.eos, eos_parameters=dict(snapshot.case.eos_parameters),
                   eos_provenance=snapshot.case.metadata.get("eos_provenance"), **_eos_metadata(snapshot.case))
     try:
-        fields = reconstruct_thermodynamics(snapshot)
+        if fields is None:
+            fields = reconstruct_thermodynamics(snapshot)
         if tabulated:
             _, table = _tabulated_parameters(snapshot.case.eos_parameters, snapshot.case.metadata.get("eos_table"))
             cv = cp = None

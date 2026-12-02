@@ -60,3 +60,7 @@ The physical FFT and Reynolds-spectrum definitions are unchanged. B2.2d spectral
 ## Numerical verification
 
 The 26 focused manufactured tests verify a nonzero transformed-field zero mode, uniform-density Reynolds equivalence, complete spherical and out-of-sphere budgets, overlapping Nyquist-plane accounting, odd/even rectangular grids, independent FFT shell estimates, Galilean invariance, density scaling, constant velocity, invalid numerical inputs, mesh qualification, all endpoint policies and permutation invariance. The tests reuse the existing Cartesian fixture. Together with the 16 Favre and 41 thermodynamic tests, 83 tests pass in an isolated verification tree. An independent 100-field regression against direct quadrature and forward-normalized FFT gives maximum relative discrepancy of 1.25e-15 against B2.2a fluctuation energy. See TRACEABILITY.md for verification scope. Run the full supported-environment suite (235 tests expected with optional dependencies). These are manufactured numerical checks, not model assessment or production performance measurements.
+
+## Population integration
+
+B2.2d reuses the already resolved shell geometry and reports the Favre spectrum separately as `spectrum/favre_energy` in J/m^2. The complete energy accounting and independent closure against B2.2a remain in J/m^3. Whole-shell band integrals include only nonzero modes. The B2 population summary and curve comparisons include ensemble means, empirical quantiles and available counts. See [integrated B2](INTEGRATED_B2.md).

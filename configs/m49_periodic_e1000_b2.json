@@ -1,0 +1,45 @@
+{
+  "artifact": "/scratch/coop/theret/GraphAttention_runs/m49/training/m49_dinat_periodic_relative_fp32_h128_l10_h4_b8_a2_seed42_blocked50/generations/m49_validation_epoch_1000_heun50_seed5678/generated_validation.pt",
+  "manifest": "/scratch/coop/theret/GraphAttention_runs/m49/training/m49_dinat_periodic_relative_fp32_h128_l10_h4_b8_a2_seed42_blocked50/dataset_split_manifest.json",
+  "case_file": "/scratch/coop/theret/GraphAttention/cases/HIT_LES_FORCED.yaml",
+  "mesh_file": "/scratch/coop/theret/HIT_LES_FORCED/MESH/mesh.mesh.h5",
+  "split": "validation",
+  "endpoint_policy": "periodic_quotient",
+  "source_shape": [
+    33,
+    33,
+    33
+  ],
+  "periodic_lengths_m": [
+    0.0005668079275737893,
+    0.0005668079275737893,
+    0.0005668079275737893
+  ],
+  "connectivity_indexing": "auto",
+  "mesh_order_provenance": "Configured from GraphAttention 3a54efb1d707e5a4b885ecc9ef325639ff12642b: M49 periodic launcher, HIT_LES_FORCED case/data config and evaluate_m49_generation.py native retained-order check. Expected default run paths and periodic_quotient ordering; actual frozen resolved_config.yaml and native-reference alignment on cluster remain to be verified.",
+  "options": {
+    "num_k_bins": "auto",
+    "max_lag": 16,
+    "trims": [
+      0,
+      2,
+      4,
+      8
+    ],
+    "core_trim": 4,
+    "histogram_bins": 200,
+    "histogram_sigma": 10,
+    "spatial_w1_points": 2048,
+    "covariance": true,
+    "spectral_band_edges": [
+      0,
+      0.25,
+      0.5,
+      1
+    ],
+    "descriptor_relative_floor": 0.05,
+    "enable_b2": true,
+    "joint_histogram_bins": 64
+  },
+  "eos_file": "hit_les_forced_eos.json"
+}

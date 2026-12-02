@@ -59,8 +59,13 @@ def favre_energy_spectrum(density, velocity, spacing, *, num_k_bins=32):
 def snapshot_favre_energy_spectrum(snapshot: Snapshot, grid: PeriodicCartesianGrid, *,
                                    policy, num_k_bins=32):
     """Use the qualified unique periodic view, retaining a separate raw endpoint audit."""
+    return _snapshot_favre_energy_spectrum(snapshot, grid, policy,
+                                           _shells(grid.shape, grid.spacing, num_k_bins))
+
+
+def _snapshot_favre_energy_spectrum(snapshot, grid, policy, shells):
+    """Reuse the already resolved shell geometry during integrated evaluation."""
     _validate_mesh(snapshot, grid, policy)
-    shells = _shells(grid.shape, grid.spacing, num_k_bins)
     audit = {} if policy == "keep" else None
     report = dict(protocol=_PROTOCOL, sample_id=snapshot.sample_id, case_id=snapshot.case.case_id,
                   mesh_id=snapshot.mesh.mesh_id, endpoint_policy=policy, endpoint_audit=audit)
