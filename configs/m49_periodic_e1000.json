@@ -18,7 +18,7 @@
   "connectivity_indexing": "auto",
   "mesh_order_provenance": "Configured from GraphAttention 3a54efb1d707e5a4b885ecc9ef325639ff12642b: M49 periodic launcher, HIT_LES_FORCED case/data config and evaluate_m49_generation.py native retained-order check. Expected default run paths and periodic_quotient ordering; actual frozen resolved_config.yaml and native-reference alignment on cluster remain to be verified.",
   "options": {
-    "num_k_bins": 32,
+    "num_k_bins": "auto",
     "max_lag": 16,
     "trims": [
       0,

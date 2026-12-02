@@ -8,6 +8,7 @@ import numpy as np
 from ..contracts import Population, Snapshot
 from ..operators import PeriodicCartesianGrid
 from .statistics import wasserstein_1d
+from .spectral_binning import resolve_spectral_binning
 
 
 @dataclass(frozen=True)
@@ -22,11 +23,7 @@ class _Shells:
 
 def _shells(shape, spacing, bins):
     shape, spacing = tuple(shape), tuple(float(h) for h in spacing)
-    if len(shape) != 3 or min(shape) < 2 or len(spacing) != 3 or any(
-            not np.isfinite(h) or h <= 0 for h in spacing):
-        raise ValueError("expected a three-dimensional uniform grid with positive spacing")
-    if type(bins) is not int or bins < 1:
-        raise ValueError("num_k_bins must be a positive integer")
+    bins = resolve_spectral_binning(shape, spacing, bins)["resolved_num_k_bins"]
     kx, ky, kz = [2*np.pi*np.fft.fftfreq(n, d=h) for n, h in zip(shape, spacing, strict=True)]
     magnitude = np.sqrt(kx[:, None, None]**2 + ky[None, :, None]**2 + kz[None, None, :]**2)
     kmax = min(np.pi/h for h in spacing)

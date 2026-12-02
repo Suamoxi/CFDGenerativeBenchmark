@@ -18,7 +18,7 @@
   "connectivity_indexing": "auto",
   "mesh_order_provenance": "REPLACE with verified source mesh and endpoint policy evidence",
   "options": {
-    "num_k_bins": 32,
+    "num_k_bins": "auto",
     "max_lag": 16,
     "trims": [
       0,

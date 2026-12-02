@@ -8,6 +8,7 @@ from ..contracts import Snapshot
 from ..operators import PeriodicCartesianGrid
 from ..operators.differential import _velocity_grid, periodic_divcurl
 from .multiscale import _audit_endpoint, _check_finite, _scalar_grid, _shells, _validate_mesh
+from .spectral_binning import resolve_spectral_binning
 
 _PAIRS = ((0, 1, "xy"), (0, 2, "xz"), (1, 2, "yz"))
 
@@ -163,6 +164,7 @@ def helmholtz_covariance(velocity, spacing, *, num_k_bins=32):
     """
     u, h = _velocity_grid(velocity, spacing)
     shells = _shells(u.shape[:3], h, num_k_bins)
+    num_k_bins = len(shells.counts)
     a, directions, nonzero, nyquist, physical = _fourier_velocity(u, h)
     _, total, longitudinal, transverse = _project(a, directions)
     sphere = shells.valid
@@ -269,8 +271,7 @@ def snapshot_compressibility_statistics(snapshot: Snapshot, grid: PeriodicCartes
     if core_trim is not None and (type(core_trim) is not int or core_trim < 1
                                   or 2*core_trim >= min(grid.shape)):
         raise ValueError("invalid core_trim")
-    if type(num_k_bins) is not int or num_k_bins < 1:
-        raise ValueError("num_k_bins must be a positive integer")
+    num_k_bins = resolve_spectral_binning(grid.shape, grid.spacing, num_k_bins)["resolved_num_k_bins"]
     audit = {} if policy == "keep" else None
     report = dict(protocol="periodic_compressibility_si_v1", sample_id=snapshot.sample_id,
                   case_id=snapshot.case.case_id, mesh_id=snapshot.mesh.mesh_id, endpoint_policy=policy,

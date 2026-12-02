@@ -218,3 +218,32 @@ def test_integrated_outputs_match_standalone_kernels_without_calibration_pass():
     assert q["comparisons"]["multiscale"] == compare_multiscale_statistics(rm, gm)
     assert q["generated"]["per_sample"][0]["compressibility"] == snapshot_compressibility_statistics(
         c, grid, policy=policy, num_k_bins=o.num_k_bins, trims=o.trims, core_trim=o.core_trim)
+
+
+def test_integrated_automatic_spectral_policy_and_explicit_override():
+    assert BenchmarkOptions().num_k_bins == "auto"
+    with pytest.raises(ValueError, match="num_k_bins"):
+        BenchmarkOptions(num_k_bins="32")
+    a, grid = snapshot_fixture("periodic_quotient", "a", amplitude=1.)
+    b, _ = snapshot_fixture("periodic_quotient", "b", amplitude=2.)
+    reference = population([a, b], "reference")
+    generated = population([replace(a, sample_id="g")], "generated")
+    args = dict(reference_policy="periodic_quotient", generated_policy="periodic_quotient")
+    auto = evaluate_periodic_hit(reference, generated, grid, **args,
+                                 options=replace(OPTIONS, num_k_bins="auto"))
+    fixed = evaluate_periodic_hit(reference, generated, grid, **args,
+                                  options=replace(OPTIONS, num_k_bins=2))
+    metadata = auto["spectral_binning"]
+    assert metadata["requested_num_k_bins"] == "auto"
+    assert metadata["resolved_num_k_bins"] == auto["options"]["num_k_bins"] == 2
+    assert fixed["spectral_binning"]["requested_num_k_bins"] == 2
+    assert metadata["nominal_shell_width_rad_m"] == pytest.approx(2*np.pi/grid.native_mesh.periodic_lengths[0])
+    assert auto["comparisons"] == fixed["comparisons"]
+    for role in ("reference", "generated"):
+        for row in auto[role]["per_sample"]:
+            spec = row["multiscale"]["spectra"]["velocity_energy"]
+            helm = row["compressibility"]["helmholtz_covariance"]
+            for name in ("k_edges_rad_m", "k_rad_m", "mode_count"):
+                assert spec[name] == helm[name]
+            assert len(spec["mode_count"]) == 2
+    json.dumps(auto, allow_nan=False)

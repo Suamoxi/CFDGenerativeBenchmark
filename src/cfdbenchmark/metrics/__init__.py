@@ -31,7 +31,10 @@ from .joint_statistics import (
     snapshot_joint_statistics, population_joint_statistics, compare_joint_statistics,
 )
 
+from .spectral_binning import resolve_spectral_binning
+
 __all__ = [
+    "resolve_spectral_binning",
     "DEFAULT_THERMODYNAMIC_PAIRS", "weighted_joint_histogram", "reference_joint_bins",
     "snapshot_joint_statistics", "population_joint_statistics", "compare_joint_statistics",
     "favre_velocity_report", "favre_energy_spectrum", "snapshot_favre_energy_spectrum",

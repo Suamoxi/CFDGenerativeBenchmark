@@ -1,6 +1,7 @@
 """Integrated offline periodic HIT benchmark on independent populations."""
 
 from dataclasses import asdict, dataclass, replace
+from typing import Literal
 import numpy as np
 
 from .contracts import CONSERVATIVE_UNITS, Field, Mesh, Population
@@ -12,6 +13,7 @@ from .metrics.multiscale import (
 from .metrics.refinement import (
     DEFAULT_BANDS, DEFAULT_FLOOR, refine_report, validate_refinement_options,
 )
+from .metrics.spectral_binning import resolve_spectral_binning, validate_spectral_bin_count
 from .metrics.statistics import (
     _summarize_statistics, compare_global_integrals, compare_population_statistics,
     compare_scalar_observations, snapshot_statistics,
@@ -21,7 +23,7 @@ from .metrics.statistics import (
 @dataclass(frozen=True)
 class BenchmarkOptions:
     fields: tuple[str, ...] = (*CONSERVATIVE_UNITS, "u", "v", "w")
-    num_k_bins: int = 32
+    num_k_bins: int | Literal["auto"] = "auto"
     max_lag: int = 8
     trims: tuple[int, ...] = (0,)
     core_trim: int | None = None
@@ -42,7 +44,8 @@ class BenchmarkOptions:
         if (not self.fields or len(set(self.fields)) != len(self.fields)
                 or any(not isinstance(x, str) or not x or x == "velocity_energy" for x in self.fields)):
             raise ValueError("invalid benchmark fields")
-        for name, minimum in (("num_k_bins", 1), ("max_lag", 1), ("histogram_bins", 0),
+        validate_spectral_bin_count(self.num_k_bins)
+        for name, minimum in (("max_lag", 1), ("histogram_bins", 0),
                               ("spatial_w1_points", 0)):
             value = getattr(self, name)
             if type(value) is not int or value < minimum:
@@ -187,6 +190,8 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
         raise ValueError("expected independent reference/generated populations on a common split")
     if len(set(grid.shape)) != 1 or not np.allclose(grid.spacing, grid.spacing[0], rtol=1e-6, atol=0):
         raise ValueError("integrated HIT benchmark requires a cubic unique grid with equal spacing")
+    spectral_binning = resolve_spectral_binning(grid.shape, grid.spacing, options.num_k_bins)
+    options = replace(options, num_k_bins=spectral_binning["resolved_num_k_bins"])
     if options.max_lag > min(grid.shape)//2:
         raise ValueError("max_lag exceeds the half-box range")
     if (not options.trims or len(set(options.trims)) != len(options.trims) or any(
@@ -243,6 +248,7 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
     report = dict(protocol="integrated_periodic_hit_si_v1", case=case, split=reference.split,
         grid=dict(shape=list(grid.shape), spacing_m=list(grid.spacing), volume_m3=grid.volume,
                   source_shape=list(grid.source_shape)), options=asdict(options),
+        spectral_binning=spectral_binning,
         reference_policy=reference_policy, generated_policy=generated_policy,
         histogram_edges_si=bins, histogram_skipped=skipped,
         stored_comparison_scope="same_policy" if same_policy else "different_endpoint_policies; unique_only",
