@@ -23,7 +23,10 @@ from .thermodynamics import (
     reconstruct_thermodynamics, thermodynamic_report,
 )
 
+from .favre import favre_velocity_report
+
 __all__ = [
+    "favre_velocity_report",
     "EOS_MODEL", "TABULATED_EOS_MODEL", "THERMODYNAMIC_UNITS", "augment_snapshot_thermodynamics",
     "compare_native_thermodynamics", "configure_case_thermodynamics",
     "reconstruct_thermodynamics", "thermodynamic_report",

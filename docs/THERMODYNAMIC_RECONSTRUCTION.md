@@ -112,7 +112,7 @@ The augmentation function adds derived fields without changing native pressure/t
 
 The isolated 23-test constant-caloric and 18-test tabulated numerical and manufactured HDF5 checks are recorded in [traceability](TRACEABILITY.md). The user reports B1's 152 tests pass. Run the complete updated suite in the supported cluster environment; 193 tests are expected with optional dependencies. The HIT_LES_FORCED native p/T convention has a user-reported one-snapshot check near 300 K; repeat it with the committed script and on additional snapshots. No GraphAttention source, existing B1 configuration or generated fields were modified.
 
-B2.2 will add Favre TKE, density-weighted spectra including all Fourier support contributions, thermodynamic joint statistics and optional integration into full benchmark runs. Other compositions, chemical reference energies, real gases and alternative caloric laws require explicit qualified models.
+B2.2a now provides direct Favre TKE and kinetic-energy closure without requiring an EOS; see [Favre statistics](FAVRE_STATISTICS.md). B2.2b–d will add density-weighted spectra including all Fourier support contributions, thermodynamic joint statistics and optional integration into full benchmark runs. Other compositions, chemical reference energies, real gases and alternative caloric laws require explicit qualified models.
 
 
 ## 6. Tabulated ideal gas and AVBP single-species input
