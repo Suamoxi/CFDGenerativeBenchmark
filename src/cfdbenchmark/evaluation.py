@@ -1,4 +1,4 @@
-"""B1.6 integrated, offline periodic HIT benchmark on independent populations."""
+"""Integrated offline periodic HIT benchmark on independent populations."""
 
 from dataclasses import asdict, dataclass, replace
 import numpy as np
@@ -9,7 +9,9 @@ from .metrics.conservative import periodic_conservative_report
 from .metrics.multiscale import (
     _shells, _snapshot, _summarize_multiscale, _validate_mesh, compare_multiscale_statistics,
 )
-from .metrics.nearest_reference import nearest_reference_diagnostics
+from .metrics.refinement import (
+    DEFAULT_BANDS, DEFAULT_FLOOR, refine_report, validate_refinement_options,
+)
 from .metrics.statistics import (
     _summarize_statistics, compare_global_integrals, compare_population_statistics,
     compare_scalar_observations, snapshot_statistics,
@@ -27,12 +29,16 @@ class BenchmarkOptions:
     histogram_sigma: float = 10.
     spatial_w1_points: int = 2048
     covariance: bool = True
+    spectral_band_edges: tuple[float, ...] = DEFAULT_BANDS
+    descriptor_relative_floor: float = DEFAULT_FLOOR
 
     def __post_init__(self):
         if isinstance(self.fields, str):
             raise ValueError("fields must be a sequence of names")
         object.__setattr__(self, "fields", tuple(self.fields))
         object.__setattr__(self, "trims", tuple(self.trims))
+        edges = validate_refinement_options(self.spectral_band_edges, self.descriptor_relative_floor)
+        object.__setattr__(self, "spectral_band_edges", edges)
         if (not self.fields or len(set(self.fields)) != len(self.fields)
                 or any(not isinstance(x, str) or not x or x == "velocity_energy" for x in self.fields)):
             raise ValueError("invalid benchmark fields")
@@ -139,37 +145,6 @@ def _scalar_descriptors(row):
     return out
 
 
-def _nearest_features(row, fields):
-    """Interpretable subset: spatial moments, spectral bands, velocity coupling."""
-    out = {}
-    for name in fields:
-        entry = row["statistics"]["variables"][name]
-        for key in ("mean", "std"):
-            out[f"{name}/{key}"] = entry.get("moments", {}).get(key)
-        spectrum = row["multiscale"]["spectra"][name]
-        for label, lo, hi in (("low", 0., .25), ("mid", .25, .5), ("high", .5, 1.)):
-            value = None
-            if spectrum["status"] == "ok":
-                k = np.array(spectrum["k_rad_m"])/spectrum["k_edges_rad_m"][-1]
-                mask = (k >= lo) & (k < hi if hi < 1 else k <= hi) & (np.array(spectrum["mode_count"]) > 0)
-                if mask.any():
-                    value = float(np.sum(np.array(spectrum["shell_power"])[mask]))
-            out[f"{name}/shell_power/{label}"] = value
-    covariance = row["statistics"]["covariance"]
-    if covariance is not None:
-        for i, first in enumerate(fields):
-            for j in range(i+1, len(fields)):
-                value = covariance["correlation"][i][j] if covariance["status"] == "ok" else None
-                out[f"correlation/{first}|{fields[j]}"] = value
-    comp = row["compressibility"]
-    gradient = comp["divcurl"].get("trims", {}).get("0", {})
-    for key in ("rms_divergence_s_minus_1", "rms_vorticity_s_minus_1"):
-        out[f"divcurl/{key}"] = gradient.get(key)
-    out["helmholtz/hermitian_safe_fraction"] = comp["helmholtz_covariance"].get(
-        "budgets", {}).get("hermitian_safe_nonzero", {}).get("dilatational_fraction")
-    return out
-
-
 def _compressibility_curves(row):
     h = row["compressibility"]["helmholtz_covariance"]
     if h["status"] != "ok":
@@ -260,16 +235,12 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
     if not same_policy:
         names = [name for name in names if not name.startswith(("stored/", "endpoint/"))]
     scalars = {k: compare_scalar_observations([r.get(k) for r in x], [r.get(k) for r in y]) for k in names}
-    nn = [{row["sample_id"]: _nearest_features(row, options.fields) for row in pop} for pop in (a, b)]
-    features = list(next(iter(nn[0].values())))
-    nearest = nearest_reference_diagnostics(*nn, features=features)
-    nearest.update(reference_descriptors=nn[0], generated_descriptors=nn[1])
     statistics_comparison = compare_population_statistics(astat, bstat)
     multiscale_comparison = compare_multiscale_statistics(amulti, bmulti)
     # The per-sample reports are retained once, not repeated in each population summary.
     for section in (astat, bstat, amulti, bmulti):
         section.pop("per_sample")
-    return dict(protocol="integrated_periodic_hit_si_v1", case=case, split=reference.split,
+    report = dict(protocol="integrated_periodic_hit_si_v1", case=case, split=reference.split,
         grid=dict(shape=list(grid.shape), spacing_m=list(grid.spacing), volume_m3=grid.volume,
                   source_shape=list(grid.source_shape)), options=asdict(options),
         reference_policy=reference_policy, generated_policy=generated_policy,
@@ -283,4 +254,6 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
             global_integrals={view: compare_global_integrals(
                 [r["conservative"][view] for r in a], [r["conservative"][view] for r in b])
                 for view in (("stored", "unique") if same_policy else ("unique",))}, scalars=scalars,
-            fourier_covariance=_compare_compressibility_curves(a, b), nearest_reference=nearest))
+            fourier_covariance=_compare_compressibility_curves(a, b)))
+    return refine_report(report, band_edges=options.spectral_band_edges,
+                         relative_floor=options.descriptor_relative_floor)

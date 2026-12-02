@@ -68,8 +68,8 @@ def test_equal_populations_and_sequential_passes():
     comp = q["comparisons"]
     assert comp["global_integrals"]["unique"]["integrals_si"]["mass_kg"]["wasserstein_1"] == 0
     assert comp["statistics"]["variables"]["u"]["spatial_wasserstein_approx"]["value"] == 0
-    assert comp["nearest_reference"]["summary"]["generated_to_reference"]["mean"] == 0
-    assert comp["nearest_reference"]["summary"]["reference_to_generated"]["mean"] == 0
+    assert comp["nearest_reference"]["groups"]["fluctuations"]["summary"]["generated_to_reference"]["mean"] == 0
+    assert comp["nearest_reference"]["groups"]["fluctuations"]["summary"]["reference_to_generated"]["mean"] == 0
     assert comp["scalars"]["helmholtz/hermitian_safe_nonzero/total"]["wasserstein_1"] == 0
     assert all(p["wasserstein_1"] in (None, 0.) for p in comp["fourier_covariance"]["total"]["points"])
     assert "per_sample" not in q["reference"]["statistics"]
@@ -112,7 +112,7 @@ def test_invalid_velocity_available_subset_and_reference_only_bins():
     q = evaluate_periodic_hit(population([a, b], "reference"), population([g, bad], "generated"),
                               grid, reference_policy="periodic_quotient", generated_policy="periodic_quotient",
                               options=OPTIONS)
-    assert q["comparisons"]["nearest_reference"]["generated_unavailable_ids"] == ["bad"]
+    assert q["comparisons"]["nearest_reference"]["groups"]["fluctuations"]["generated_unavailable_ids"] == ["bad"]
     assert q["generated"]["statistics"]["variables"]["u"]["available_count"] == 1
     assert q["generated"]["statistics"]["variables"]["u"]["histogram"]["above"] > 0
     assert q["comparisons"]["scalars"]["helmholtz/hermitian_safe_nonzero/total"]["scope"] == "available_subset"
@@ -137,11 +137,12 @@ def test_report_tables_plots_and_no_overwrite(tmp_path):
     q = evaluate_periodic_hit(population([a, b], "reference"), population([b], "generated"),
                               grid, reference_policy="keep", generated_policy="keep", options=OPTIONS)
     p = write_report(q, tmp_path/"results", plots=True)
-    assert json.loads((p/"summary.json").read_text())["protocol"] == "integrated_periodic_hit_si_v1"
-    for name in ("scalar_comparisons", "curve_comparisons", "nearest_reference", "histograms"):
+    assert json.loads((p/"summary.json").read_text())["protocol"] == "integrated_periodic_hit_si_v2"
+    for name in ("scalar_comparisons", "curve_comparisons", "nearest_reference", "histograms",
+                 "zero_mode_comparisons", "spectral_band_comparisons"):
         with (p/f"{name}.csv").open() as f:
             assert list(csv.DictReader(f))
-    assert (p/"plots"/"nearest_reference.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert (p/"plots"/"nearest_reference_fluctuations.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
     assert (p/"plots"/"fourier_longitudinal.png").is_file()
     with pytest.raises(FileExistsError):
         write_report(q, p)
@@ -182,9 +183,18 @@ def test_cli_actual_hdf5_and_torch_artifacts(tmp_path, capsys):
     assert r["grid"]["volume_m3"] == pytest.approx(.8**3)
     assert len(r["run_provenance"]["files"]["artifact"]["sha256"]) == 64
     assert len(r["run_provenance"]["package_source_sha256"]) == 64
-    assert r["comparisons"]["nearest_reference"]["summary"]["generated_to_reference"]["mean"] == 0
+    assert r["comparisons"]["nearest_reference"]["groups"]["fluctuations"]["summary"]["generated_to_reference"]["mean"] == 0
+    # The replay path preserves physical comparisons and has separate provenance.
+    replay = tmp_path/"replay"
+    main(["--from-report", str(out/"summary.json"), "--output", str(replay)])
+    replay_report = json.loads((replay/"summary.json").read_text())
+    assert replay_report["comparisons"] == r["comparisons"]
+    assert replay_report["run_provenance"] == r["run_provenance"]
+    assert len(replay_report["refinement_provenance"]["input_report_sha256"]) == 64
     with pytest.raises(SystemExit):
         main(["--config", str(path), "--output", str(out)])
+    with pytest.raises(SystemExit):
+        main(["--from-report", str(out/"summary.json"), "--output", str(tmp_path/"invalid"), "--hash-artifact"])
 
 
 def test_integrated_outputs_match_standalone_kernels_without_calibration_pass():

@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0 and B1.1–B1.6 implemented, including an integrated offline periodic HIT evaluator, reference-standardized coverage diagnostics and JSON/CSV/optional plot reporting. All 136 tests passed in a Python 3.13.5 source-tree check. Real M49/M50 artifact parity, supported-version installation and production-scale qualification remain open; V0.1 is not yet a qualified release.
+**Status:** B0 and B1.1–B1.7 implemented. B1.7 separates physically scaled conservation, fluctuation and compressibility descriptor spaces, adds zero-mode/energy and spectral-band comparisons, and supports report-only replay. Sixteen new focused tests and a saved-report CLI replay passed in an isolated Python 3.13.5 source check. Run the full suite in the supported environment; native-reference alignment, historical upstream parity and production-scale qualification remain separate gates before tagging V0.1.
 
 ## Development setup
 
@@ -39,7 +39,13 @@ For other campaigns, copy `examples/hit_benchmark_config.json`, replace source-d
 python -m cfdbenchmark --config hit_benchmark.json --output results/hit_run --plots
 ~~~
 
-Use a new output directory. The CLI consumes existing saved fields only; it does not restore a model or generate samples. See the [run and qualification guide](docs/INTEGRATED_BENCHMARK.md).
+Use a new output directory. The CLI consumes existing saved fields only; it does not restore a model or generate samples. To add B1.7 diagnostics to an existing B1.6 report without rereading the fields:
+
+~~~bash
+python -m cfdbenchmark --from-report results/m49_periodic_e1000/summary.json --output results/m49_periodic_e1000_b17 --plots
+~~~
+
+The replay preserves earlier physical observables and input provenance and records the input-report hash and current source digest. It does not revalidate the original field inputs. See the [run and qualification guide](docs/INTEGRATED_BENCHMARK.md).
 
 ## Documentation
 
@@ -54,5 +60,6 @@ Use a new output directory. The CLI consumes existing saved fields only; it does
 - [Spectra and spatial statistics](docs/MULTISCALE_DIAGNOSTICS.md)
 - [Compressibility, Helmholtz decomposition and Fourier covariance](docs/COMPRESSIBILITY_DIAGNOSTICS.md)
 - [Integrated HIT benchmark and cluster usage](docs/INTEGRATED_BENCHMARK.md)
+- [B1.7 grouped diagnostics and report refinement](docs/BENCHMARK_REFINEMENT.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).

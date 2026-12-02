@@ -68,9 +68,19 @@ def write_report(report, output_dir, *, plots=False):
         "generated_total", "reference_available", "generated_available", "reference_mean",
         "generated_mean", "mean_bias", "wasserstein_1",
         "scope"), curves)
-    nearest = comp["nearest_reference"]
-    _csv(output/"nearest_reference.csv", ("direction", "source_id", "nearest_id", "distance"),
-         nearest["rows"])
+    nearest = comp["nearest_reference"]["groups"]
+    _csv(output/"nearest_reference.csv", ("group", "direction", "source_id", "nearest_id", "distance"),
+         (dict(group=group, **row) for group, entry in nearest.items() for row in entry["rows"]))
+    _csv(output/"zero_mode_comparisons.csv", (*columns, "unit", "physical_scale_si",
+         "mean_bias_over_physical_scale", "wasserstein_over_physical_scale"),
+         (dict(_comparison_row(name, entry), **{key: entry[key] for key in
+            ("unit", "physical_scale_si", "mean_bias_over_physical_scale", "wasserstein_over_physical_scale")})
+          for name, entry in comp["zero_modes"]["observables"].items()))
+    _csv(output/"spectral_band_comparisons.csv", (*columns, "unit", "support", "band",
+         "lower_fraction", "upper_fraction", "k_cutoff_rad_m", "mode_count", "shell_indices"),
+         (dict(_comparison_row(name, entry), **{key: entry[key] for key in
+            ("unit", "support", "band", "lower_fraction", "upper_fraction", "k_cutoff_rad_m", "mode_count", "shell_indices")})
+          for name, entry in comp["spectral_bands"]["observables"].items()))
     histograms = []
     for role in ("reference", "generated"):
         for name, entry in report[role]["statistics"]["variables"].items():
@@ -162,12 +172,14 @@ def _plots(report, output):
             ax.set(xlabel="Angular wavenumber [rad/m]", ylabel=f"{name} [{entry['unit']}]")
             ax.legend()
             fig.savefig(output/f"fourier_{name}.png", dpi=150)
-    rows = report["comparisons"]["nearest_reference"]["rows"]
-    if rows:
+    for group, entry in report["comparisons"]["nearest_reference"]["groups"].items():
+        rows = entry["rows"]
+        if not rows:
+            continue
         fig, ax = figure()
         for direction in sorted({r["direction"] for r in rows}):
             d = np.sort([r["distance"] for r in rows if r["direction"] == direction])
             ax.step(d, np.arange(1, len(d)+1)/len(d), where="post", label=direction)
-        ax.set(xlabel="Reference-standardized RMS descriptor distance", ylabel="Empirical CDF")
+        ax.set(title=group, xlabel="Scaled RMS descriptor distance", ylabel="Empirical CDF")
         ax.legend(fontsize=8)
-        fig.savefig(output/"nearest_reference.png", dpi=150)
+        fig.savefig(output/f"nearest_reference_{group}.png", dpi=150)

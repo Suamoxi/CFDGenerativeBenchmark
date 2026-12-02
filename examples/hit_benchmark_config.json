@@ -5,18 +5,38 @@
   "mesh_file": "mesh.mesh.h5",
   "split": "validation",
   "endpoint_policy": "periodic_quotient",
-  "source_shape": [33, 33, 33],
-  "periodic_lengths_m": [null, null, null],
+  "source_shape": [
+    33,
+    33,
+    33
+  ],
+  "periodic_lengths_m": [
+    null,
+    null,
+    null
+  ],
   "connectivity_indexing": "auto",
   "mesh_order_provenance": "REPLACE with verified source mesh and endpoint policy evidence",
   "options": {
     "num_k_bins": 32,
     "max_lag": 16,
-    "trims": [0, 2, 4, 8],
+    "trims": [
+      0,
+      2,
+      4,
+      8
+    ],
     "core_trim": 4,
     "histogram_bins": 200,
-    "histogram_sigma": 10.0,
+    "histogram_sigma": 10,
     "spatial_w1_points": 2048,
-    "covariance": true
+    "covariance": true,
+    "spectral_band_edges": [
+      0,
+      0.25,
+      0.5,
+      1
+    ],
+    "descriptor_relative_floor": 0.05
   }
 }

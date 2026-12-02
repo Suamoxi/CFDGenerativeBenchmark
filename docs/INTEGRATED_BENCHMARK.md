@@ -1,8 +1,8 @@
-# B1.6 — Integrated periodic HIT benchmark
+# B1.6–B1.7 — Integrated periodic HIT benchmark
 
 ## Scope
 
-Protocol integrated_periodic_hit_si_v1. Evaluate independent reference and generated populations for one case and one qualified cubic periodic unique grid with equal physical spacing. The engine is NumPy-based and independent of generator architecture. The initial command-line adapter reads existing GraphAttention packed nondimensional artifacts and the original AVBP mesh, case and split metadata. It does not run a neural network, restore a checkpoint, or assume a generated/reference pairing. The CLI accepts the audited current fixed-mesh, unpaired format; use the Python API for separately supplied compatible Population objects, including native AVBP references.
+Current protocol integrated_periodic_hit_si_v2 (B1.7); B1.6 saved reports use integrated_periodic_hit_si_v1 and can be replayed. Evaluate independent reference and generated populations for one case and one qualified cubic periodic unique grid with equal physical spacing. The engine is NumPy-based and independent of generator architecture. The initial command-line adapter reads existing GraphAttention packed nondimensional artifacts and the original AVBP mesh, case and split metadata. It does not run a neural network, restore a checkpoint, or assume a generated/reference pairing. The CLI accepts the audited current fixed-mesh, unpaired format; use the Python API for separately supplied compatible Population objects, including native AVBP references.
 
 ## Cluster setup
 
@@ -56,7 +56,7 @@ The --plots option requires matplotlib; omit it for CSV/JSON-only execution. --h
 
 ## Settings and common physical support
 
-BenchmarkOptions defaults: five conservative fields plus u/v/w; 32 radial bins; max_lag=8; trims=(0,); core_trim=None; 200 histogram bins spanning reference mixture mean +/- 10 reference mixture standard deviations; 2048 midpoint empirical quantile representatives per realization for approximate spatial W1; covariance=True.
+BenchmarkOptions defaults: five conservative fields plus u/v/w; 32 radial bins; max_lag=8; trims=(0,); core_trim=None; 200 histogram bins spanning reference mixture mean +/- 10 reference mixture standard deviations; 2048 midpoint empirical quantile representatives per realization for approximate spatial W1; covariance=True; spectral_band_edges=(0,0.25,0.5,1); descriptor_relative_floor=0.05.
 
 Select max_lag and trims that fit the actual unique grid. The example config requests max_lag=16 and trims 0/2/4/8 for a 32^3 unique grid. These are starting settings, not universal scientific tolerances. The integrated engine always runs B1.2–B1.5; settings select scalar fields, bins, lags, trims, optional covariance and W1 approximation. The individual metric APIs remain available for targeted diagnostics. No general metric registry or multi-case campaign manager is introduced.
 
@@ -64,11 +64,20 @@ All primary comparisons use the retained unique view with qualified periodic nod
 
 Histogram calibration is an extra reference-only pass. It uses the equal-realization mixture mean and standard deviation, then fixes common SI bin edges. No generated-data refitting or in-range renormalization occurs. A constant/unavailable reference mixture or unrepresentable edges produce an explicit skipped reason. Set histogram_bins=0 to skip calibration; the engine then loads each reference and generated realization once. During the main pass, only one realization is processed at a time; per-sample summaries, quantile representatives and small curve descriptors are retained. The integrated engine reuses the existing B1.3/B1.4 summary functions without reloading fields. Individual kernels may allocate multiple one-snapshot arrays. At large grid sizes production memory and runtime must be measured, including duplicate FFT work and direct lag shifts.
 
-## Nearest-reference diagnostics
+## B1.7 diagnostic groups and saved-report replay
 
-The default descriptor contains spatial mean and std for each requested field, three shell-power bands with bin centers in normalized ranges [0,.25), [.25,.5), [.5,1], available within-snapshot off-diagonal correlations when covariance is enabled, full-domain RMS divergence/vorticity (requires trim 0), and the Hermitian-safe longitudinal energy fraction. Spectral bands use the scalar mean-square shell convention and do not subdivide a shell at a band edge. Empty bands are unavailable. This is a new descriptor set, not a claim of exact parity with historical nearest-grid-neighbour/first-difference features.
+The current report separates conservation, fluctuation and compressibility descriptor groups. Each group reports generated-to-reference, reference-to-generated and reference leave-one-out distances, with explicit scales, omitted features and unavailable IDs. There is no combined distance or score across the groups. Physical zero modes and integrated spectral-band quantities have their own unpaired scalar comparisons. Definitions, support conventions and the configurable normalization floor are documented in [benchmark refinement](BENCHMARK_REFINEMENT.md).
 
-Retain only features finite in all reference realizations, with nonzero std and reference std > normalization_rtol * max(abs(reference values)), where the default dimensionless rtol is 1e-12. Record every omitted feature and its reason. Standardize only from reference mean/std, then compute root-mean-square Euclidean distances across active features using direct differences. No full quadratic distance matrix is retained; time scales as O(S_ref*S_gen*D + S_ref^2*D). Generated rows missing active descriptors are unavailable for this diagnostic and listed by ID. Report generated-to-reference (fidelity), reference-to-generated (coverage), and reference leave-one-out (reference distance scale), and mean ratios to the latter when positive. A minimum of two references and at least one active feature are required. No training memorization or calibrated generative uncertainty claim is made. Features can be redundant and noise-dominated; equal standardized weighting and the default selection require scientific review on real data. Population counts and temporal correlations affect nearest distances. A count-matched, independent-reference calibration remains B5.
+For an already completed B1.6 run, derive B1.7 results without rereading CFD fields or executing their numerical kernels:
+
+~~~bash
+python -m cfdbenchmark \
+    --from-report results/m49_periodic_e1000/summary.json \
+    --output results/m49_periodic_e1000_b17 \
+    --plots
+~~~
+
+Replay preserves the existing physical comparisons and field-run provenance, replaces the historical combined nearest-reference section, and adds zero_modes and spectral_bands. It records a SHA-256 digest of the input summary and the new package source. It uses saved refinement options if present, otherwise the B1.7 defaults. The output protocol is integrated_periodic_hit_si_v2. Replay reads a complete JSON report into memory; it is not a streaming report reader. Do not pass --hash-artifact with --from-report, as the field inputs are not accessed. Existing output directories remain protected.
 
 ## Outputs
 
@@ -80,8 +89,10 @@ A new output directory is required. Existing results are never overwritten. The 
 | scalar_comparisons.csv | Per-observable means, biases, exact W1 and reference-std-normalized W1 where defined; counts and scope |
 | curve_comparisons.csv | Reference/generated means and unpaired per-coordinate W1 for spectra, correlations, increments, Fourier covariance and angular sectors; units and counts |
 | histograms.csv | Common edges, density, probabilities and explicit tails; available/total counts |
-| nearest_reference.csv | Direction, source/nearest IDs and standardized descriptor distance |
-| plots/ | Optional PDFs, spectral/spatial means with empirical 5–95% bands, selected Fourier covariance curves, nearest distance CDF |
+| nearest_reference.csv | Group, direction, source/nearest IDs and scaled descriptor distance |
+| zero_mode_comparisons.csv | Dimensional domain means, Reynolds mean/fluctuation energies, density-weighted bulk/fluctuation totals; bias/W1 and physical-scale normalization |
+| spectral_band_comparisons.csv | Integrated scalar/Reynolds energy and Fourier coupling by band; support, shell membership, mode counts, bias/W1 |
+| plots/ | Optional PDFs, spectral/spatial means with empirical 5–95% bands, selected Fourier covariance curves, separate group nearest-distance CDFs |
 
 Undefined results are JSON null / empty CSV cells, not artificial zero. No universal scalar benchmark score. Population histogram and spatial W1 comparisons, covariance bias, detailed admissibility, Fourier budgets, and source provenance are retained in the JSON even where the CSV is a reduced view. A quantile band describes empirical realization variability, not a confidence interval. If both populations lack all usable Fourier covariance reports, the corresponding comparison mapping can be empty; reasons remain in per-sample reports.
 
@@ -111,4 +122,4 @@ Supply the B0 Population objects and B1.1 qualified grid explicitly. The engine 
 4. Compare with historical GraphAttention outputs on identical reference and generated IDs, units, support and normalization. Compare common definitions; report intentionally different scalar spectra, weighted ECDF, reference-bin, descriptor and Nyquist conventions separately.
 5. Record numerical tolerances per metric, observed discrepancies and provenance before tagging a qualified V0.1 release.
 
-Manufactured integration tests and isolated mathematical regression have passed (see TRACEABILITY.md). Real campaign parity, supported-version installation and production memory/runtime remain open. The next physics milestone is B2, with explicit EOS parameters, thermodynamic fields, Favre energy and joint statistics.
+B1.6 manufactured integration tests and isolated mathematical regression passed previously. B1.7 focused tests and saved-report replay verification passed; the updated full-suite and raw-field integration tests still need to run in the supported environment. Native alignment, same-artifact historical parity, and production memory/runtime remain open. No comparison between model architectures is required for this qualification. See TRACEABILITY.md. The next physics milestone is B2, with explicit EOS parameters, thermodynamic fields, Favre energy and joint statistics.

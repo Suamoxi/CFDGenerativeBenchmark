@@ -1,4 +1,4 @@
-"""Run the B1 benchmark on an existing, frozen GraphAttention generation artifact."""
+"""Evaluate frozen GraphAttention fields or refine an existing B1 report."""
 
 import argparse
 import hashlib
@@ -8,10 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .evaluation import BenchmarkOptions, evaluate_periodic_hit
-from .io import graphattention_populations, load_graphattention_case, read_avbp_mesh
-from .operators import qualify_periodic_cartesian
 from .reporting import write_report
+from .metrics.refinement import DEFAULT_BANDS, DEFAULT_FLOOR, refine_report
 
 
 def _sha256(path):
@@ -22,15 +20,47 @@ def _sha256(path):
     return digest.hexdigest()
 
 
+def _source_digest():
+    code = Path(__file__).parent
+    digest = hashlib.sha256()
+    for path in sorted(code.rglob("*.py")):
+        digest.update(str(path.relative_to(code)).encode()+b"\0"+path.read_bytes()+b"\0")
+    return digest.hexdigest()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--config", type=Path)
+    source.add_argument("--from-report", type=Path, help="derive B1.7 diagnostics from an existing summary.json")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--plots", action="store_true")
     parser.add_argument("--hash-artifact", action="store_true", help="stream full artifact SHA-256")
     args = parser.parse_args(argv)
     if args.output.exists():
         parser.error("output directory already exists; choose a new directory")
+    if args.from_report is not None:
+        if args.hash_artifact:
+            parser.error("--hash-artifact applies only to --config evaluation")
+        path = args.from_report.resolve()
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        previous = json.loads(raw)
+        del raw
+        options = previous["options"]
+        report = refine_report(previous, band_edges=options.get("spectral_band_edges", DEFAULT_BANDS),
+                               relative_floor=options.get("descriptor_relative_floor", DEFAULT_FLOOR))
+        report["refinement_provenance"] = dict(input_report_path=str(path), input_report_sha256=digest,
+            input_protocol=previous["protocol"], package_source_sha256=_source_digest(),
+            python=platform.python_version(), numpy=np.__version__,
+            qualification="report-only postprocessing; original field inputs were not reread or revalidated")
+        output = write_report(report, args.output, plots=args.plots)
+        print(f"Refined saved report: {output}")
+        return
+    from .evaluation import BenchmarkOptions, evaluate_periodic_hit
+    from .io import graphattention_populations, load_graphattention_case, read_avbp_mesh
+    from .operators import qualify_periodic_cartesian
+
     config_path = args.config.resolve()
     raw = config_path.read_bytes()
     config = json.loads(raw)
@@ -61,13 +91,9 @@ def main(argv=None):
             raise ValueError(f"input changed during evaluation: {path}")
         files[key] = dict(path=str(path), size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns,
                           sha256=_sha256(path) if key != "artifact" or args.hash_artifact else None)
-    code = Path(__file__).parent
-    digest = hashlib.sha256()
-    for path in sorted(code.rglob("*.py")):
-        digest.update(str(path.relative_to(code)).encode()+b"\0"+path.read_bytes()+b"\0")
     report["run_provenance"] = dict(config=config, config_path=str(config_path),
         config_sha256=hashlib.sha256(raw).hexdigest(), files=files,
-        python=platform.python_version(), numpy=np.__version__, package_source_sha256=digest.hexdigest(),
+        python=platform.python_version(), numpy=np.__version__, package_source_sha256=_source_digest(),
         qualification="caller-supplied mesh/case/order; native-reference alignment and real-artifact parity are separate gates")
     output = write_report(report, args.output, plots=args.plots)
     print(f"Completed {report['reference']['count']} reference and {report['generated']['count']} generated snapshots: {output}")
