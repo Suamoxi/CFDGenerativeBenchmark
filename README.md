@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B1, both B2.1 EOS backends, standalone B2.2a–c and shared automatic spectral layout are implemented; the user reports the complete automatic-layout suite passes (296 tests expected). B2.2d adds opt-in integrated thermodynamic, Favre and joint population evaluation, dedicated CSV/plot outputs and a hash-pinned M49 B2 preset. Twelve new integrated regressions are added; the full updated package has not been executed in this environment because direct GitHub checkout is blocked. Run the supported-environment suite (308 tests expected with all optional dependencies). B2 implementation awaits this regression and the frozen-artifact run; B3 compressible spatial diagnostics are next. Native AVBP sound speed, entropy and wider-range alignment remain unqualified. Independent native-reference alignment, historical parity and production-scale qualification remain release gates.
+**Status:** B0–B2 integrated; the user reports all B2 integration tests passed on the cluster (308 tests expected) and completed the frozen M49 B2 evaluation. The complete B2 report integrity and maximum per-realization Favre closure remain open qualification items. B3.1 adds the full centered periodic velocity-gradient tensor, tensor-derived divergence/vorticity and symmetric/deviatoric strain. All 29 new focused tests pass against the exact pinned differential-operator source in an isolated tree. Run the full suite in the supported environment (337 tests expected with all optional dependencies). B3.2 pressure–dilatation, B3.3 viscous dissipation and B3.4 gradient/population diagnostics remain next. Native AVBP sound speed, entropy and wider-range alignment remain unqualified; independent native-reference alignment, historical parity and production-scale qualification remain release gates.
 
 ## Development setup
 
@@ -66,6 +66,7 @@ The replay preserves earlier physical observables and input provenance and recor
 - [B2.2b density-weighted Favre energy spectra](docs/FAVRE_SPECTRA.md)
 - [B2.2c joint thermodynamic statistics](docs/JOINT_STATISTICS.md)
 - [B2.2d integrated thermodynamic and Favre evaluation](docs/INTEGRATED_B2.md)
+- [B3.1 velocity-gradient tensor and strain](docs/VELOCITY_GRADIENT.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).
 

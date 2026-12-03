@@ -38,3 +38,69 @@ def periodic_divcurl(velocity, spacing):
     if not np.isfinite(div).all() or not np.isfinite(curl).all():
         raise ValueError("nonfinite centered derivative")
     return div, curl
+
+
+def periodic_velocity_gradient(velocity, spacing):
+    """Return A[..., i, j] = d_j u_i in s^-1, shape [Nx,Ny,Nz,3,3].
+
+    Use the same centered stencil as periodic_divcurl on the unique periodic
+    grid, with at least three points per direction. The caller qualifies the
+    geometry. Allocate one gradient tensor and form one derivative at a time.
+    """
+    u, h = _velocity_grid(velocity, spacing, min_size=3)
+    if any(not np.isfinite(2*dx) for dx in h):
+        raise ValueError("nonrepresentable centered stencil spacing")
+    gradient = np.empty((*u.shape[:3], 3, 3), dtype=np.float64)
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        for i in range(3):
+            for j in range(3):
+                derivative = _difference(u[..., i], j, h)
+                if not np.isfinite(derivative).all():
+                    raise ValueError("nonfinite centered derivative")
+                gradient[..., i, j] = derivative
+    return gradient
+
+
+def _gradient_tensor(gradient):
+    raw = np.asarray(gradient)
+    if raw.dtype.kind not in "fiu":
+        raise ValueError("velocity gradient must be real numeric")
+    a = np.asarray(raw, dtype=np.float64)
+    if a.ndim < 2 or a.shape[-2:] != (3, 3) or not a.size or not np.isfinite(a).all():
+        raise ValueError("expected finite velocity gradient [...,3,3]")
+    return a
+
+
+def gradient_divcurl(gradient):
+    """Return trace(A) and curl(u) from A[...,i,j]=d_j u_i, in s^-1."""
+    a = _gradient_tensor(gradient)
+    with np.errstate(over="ignore", invalid="ignore"):
+        div = a[..., 0, 0] + a[..., 1, 1] + a[..., 2, 2]
+        curl = np.empty((*a.shape[:-2], 3), dtype=np.float64)
+        for i, j, k in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
+            curl[..., i] = a[..., k, j] - a[..., j, k]
+    if not np.isfinite(div).all() or not np.isfinite(curl).all():
+        raise ValueError("nonfinite gradient-derived divergence or vorticity")
+    return div, curl
+
+
+def strain_rate(gradient, *, deviatoric=False):
+    """Symmetric strain S, or S*=S-tr(A) I/3, in s^-1.
+
+    Algebra is pointwise on any leading support, using the same index
+    convention as periodic_velocity_gradient. Return a new tensor.
+    """
+    if type(deviatoric) is not bool:
+        raise ValueError("deviatoric must be boolean")
+    a = _gradient_tensor(gradient)
+    s = np.empty_like(a)
+    with np.errstate(over="ignore", invalid="ignore"):
+        dilation = (a[..., 0, 0] + a[..., 1, 1] + a[..., 2, 2])/3. if deviatoric else 0.
+        for i in range(3):
+            s[..., i, i] = a[..., i, i] - dilation
+            for j in range(i+1, 3):
+                s[..., i, j] = .5*a[..., i, j] + .5*a[..., j, i]
+                s[..., j, i] = s[..., i, j]
+    if not np.isfinite(s).all():
+        raise ValueError("nonfinite strain rate")
+    return s
