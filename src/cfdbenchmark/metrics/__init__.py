@@ -33,7 +33,12 @@ from .joint_statistics import (
 
 from .spectral_binning import resolve_spectral_binning
 
+from .pressure_dilatation import (
+    pressure_dilatation, pressure_dilatation_statistics, snapshot_pressure_dilatation,
+)
+
 __all__ = [
+    "pressure_dilatation", "pressure_dilatation_statistics", "snapshot_pressure_dilatation",
     "resolve_spectral_binning",
     "DEFAULT_THERMODYNAMIC_PAIRS", "weighted_joint_histogram", "reference_joint_bins",
     "snapshot_joint_statistics", "population_joint_statistics", "compare_joint_statistics",
