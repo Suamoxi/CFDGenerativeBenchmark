@@ -33,13 +33,13 @@ B2.2a computes the full domain Favre covariance C_F=<rho u'' u''^T>/<rho> and k_
 
 Total kinetic energy per volume: K = <rho |u|^2>/2, in J/m^3. B2.2b implements the volumetric density-weighted turbulent spectrum of sqrt(rho)(u-u_tilde) on the qualified unique periodic Cartesian grid. The complete Fourier-energy sum equals <rho> k_F, including the possibly nonzero transformed-field zero mode and out-of-sphere energy. The shell density integrates only over retained spherical support. Never recenter the transformed field; a vanishing mass-weighted velocity fluctuation mean does not imply a vanishing volume mean of sqrt(rho)(u-u_tilde). Preserve legacy velocity spectra under separate identifiers. See [Favre spectra](FAVRE_SPECTRA.md).
 
-## Transfers (planned)
+## Transfers (B4)
 
 For a qualified filter F_l, use bar(q)=F_l(q), tilde(u_i)=bar(rho u_i)/bar(rho).
 SGS stress tau_ij=bar(rho u_i u_j)-bar(rho) tilde(u_i) tilde(u_j).
 Deformation work Pi=-tau_ij partial_j tilde(u_i).
 Baropycnal work Lambda=(partial_j bar(p)/bar(rho)) [bar(rho u_j)-bar(rho) bar(u_j)].
-Resolved pressure–dilatation P=bar(p) div(bar(u)). All three rates have units W/m^3. Positive Pi+Lambda denotes net forward interscale kinetic-energy transfer; positive P is a resolved kinetic-energy source (internal-energy sink) with this sign convention. P is conversion, not interscale transfer. Do not assert a complete filtered balance without checking commutation, viscous, forcing and transport terms.
+Resolved pressure–dilatation P=bar(p) div(bar(u)). All three rates have units W/m^3. Positive Pi+Lambda denotes net forward interscale kinetic-energy transfer; positive P is a resolved kinetic-energy source (internal-energy sink) with this sign convention. P is conversion, not interscale transfer. Do not assert a complete filtered balance without checking commutation, viscous, forcing and transport terms. In particular, centered discrete differences commute with a translation-invariant periodic convolution but do not obey an exact continuum product rule. B4.1 provides positive top-hat and minimum-image sampled Gaussian same-grid filters, with explicit physical width and uniform periodic volume measure. These are resolved-field scale diagnostics on the supplied data; when the input is an LES, they are not the missing DNS-to-LES subgrid closure. Grid restriction, signed projectors and nested agglomeration are distinct operator families. See [filter operators and audit](FILTER_OPERATORS.md).
 
 ## Comparison protocol
 
