@@ -37,7 +37,18 @@ from .pressure_dilatation import (
     pressure_dilatation, pressure_dilatation_statistics, snapshot_pressure_dilatation,
 )
 
+from .transport import (
+    CONSTANT_VISCOSITY, SUTHERLAND_VISCOSITY, configure_case_transport,
+    dynamic_viscosities, sutherland_viscosity,
+)
+from .dissipation import (
+    viscous_dissipation, viscous_dissipation_statistics, snapshot_viscous_dissipation,
+)
+
 __all__ = [
+    "CONSTANT_VISCOSITY", "SUTHERLAND_VISCOSITY", "configure_case_transport",
+    "dynamic_viscosities", "sutherland_viscosity",
+    "viscous_dissipation", "viscous_dissipation_statistics", "snapshot_viscous_dissipation",
     "pressure_dilatation", "pressure_dilatation_statistics", "snapshot_pressure_dilatation",
     "resolve_spectral_binning",
     "DEFAULT_THERMODYNAMIC_PAIRS", "weighted_joint_histogram", "reference_joint_bins",

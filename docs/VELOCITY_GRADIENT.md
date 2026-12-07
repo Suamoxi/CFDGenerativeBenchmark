@@ -66,3 +66,7 @@ The full updated package and supported Python 3.11/3.12 tests must be run on the
 ## Subsequent pressure–dilatation diagnostic
 
 B3.2 uses the unchanged lightweight `periodic_divcurl` rather than allocating a full gradient tensor solely for pressure–dilatation. The signed local conversion and independent EOS-based snapshot adapter are described in [pressure–dilatation](PRESSURE_DILATATION.md). The user reports the complete B3.1 regression passed on the cluster. B3.3 transport/dissipation will use the full strain tensor.
+
+## Subsequent viscous-dissipation diagnostic
+
+B3.3 reuses the full gradient and deviatoric strain rather than assuming a divergence/curl-only pointwise identity. The uniform full-periodic norm identities give an integrated constant-viscosity dissipation check, but cannot be used with spatially variable viscosity. The standalone array and snapshot transport/dissipation APIs are documented in [viscous dissipation](VISCOUS_DISSIPATION.md).
