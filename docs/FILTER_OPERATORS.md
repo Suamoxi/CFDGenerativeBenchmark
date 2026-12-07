@@ -77,3 +77,7 @@ PYTHONPATH="$PWD/src:/scratch/coop/theret/dnstoles/src" \
 ~~~
 
 If the upstream blob differs, the script deliberately refuses the comparison. Use the audited source in a separate checkout if necessary; do not modify an active dnstoles development tree. The full suite is expected to contain 510 tests with optional dependencies. No B4 field/campaign integration, native qualification or new real-artifact evaluation has been performed. Next implement B4.2 filtered conservative moments and stress. Earlier report integrity, native molecular transport and production-scale qualification remain open.
+
+## Subsequent Favre-filtered moments
+
+The user reports the full B4.1 cluster regression passed. The separate pinned-source parity-script output has not been supplied. B4.2 now consumes these positive same-grid filters to form centered Favre covariance, conservative filtered state, explicit Reynolds/Favre velocities, kinetic-energy partitions and separate filtered fine pressure and filtered-state EOS pressure. The exact identity-filter case returns zero covariance. See [filtered Favre moments](FILTERED_FAVRE_MOMENTS.md). No new filter families or changes to B4.1.

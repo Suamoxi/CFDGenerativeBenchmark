@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B3 integrated; user reports the complete B3.4 cluster suite passed (473 tests expected). B4.1 audits the existing dnstoles operators and implements positive same-grid periodic top-hat and Gaussian filters with explicit physical widths. All 37 new focused tests passed in an isolated numerical tree, including conservative means, convolution response, discrete derivative commutation and nonnegative Favre covariance. Run the full supported-environment suite (510 tests expected with optional dependencies) and the separate pinned dnstoles parity script. B4.2 filtered conservative moments and SGS stress are next, then deformation/baropycnal work and population integration. M49 native transport qualification, the B2 report-integrity and maximum individual Favre-closure checks, native derivative/EOS qualification, historical parity and production-scale resource checks remain open. No new artifact evaluation or AVBP validation was performed.
+**Status:** B0–B3 integrated; user reports the complete B4.1 cluster suite passed (510 tests expected). The separate pinned dnstoles parity-script output has not been supplied. B4.2 adds local Favre-filtered moments, centered SGS stress, kinetic-energy partitions and separate filtered fine pressure/EOS-of-filtered-state diagnostics. All 24 new array-level tests passed in an isolated source tree; 16 snapshot regression cases have been added but not executed locally. Run the complete supported-environment suite (550 tests expected with optional dependencies). B4.3 deformation work, baropycnal work and filtered pressure conversion are next. M49 native transport qualification, the B2 report-integrity and maximum individual Favre-closure checks, native derivative/EOS qualification, historical parity and production-scale resource checks remain open. No new artifact evaluation or AVBP validation was performed.
 
 ## Development setup
 
@@ -71,6 +71,7 @@ The replay preserves earlier physical observables and input provenance and recor
 - [B3.3 molecular transport and viscous dissipation](docs/VISCOUS_DISSIPATION.md)
 - [B3.4 integrated gradient and conversion statistics](docs/INTEGRATED_B3.md)
 - [B4.1 filter operators and dnstoles audit](docs/FILTER_OPERATORS.md)
+- [B4.2 filtered Favre moments and SGS stress](docs/FILTERED_FAVRE_MOMENTS.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).
 

@@ -47,7 +47,10 @@ from .dissipation import (
 
 from .gradient_statistics import GRADIENT_UNITS, velocity_gradient_fields, periodic_gradient_budget
 
+from .filtered_favre import filtered_favre_moments, snapshot_filtered_favre_moments
+
 __all__ = [
+    "filtered_favre_moments", "snapshot_filtered_favre_moments",
     "GRADIENT_UNITS", "velocity_gradient_fields", "periodic_gradient_budget",
     "CONSTANT_VISCOSITY", "SUTHERLAND_VISCOSITY", "configure_case_transport",
     "dynamic_viscosities", "sutherland_viscosity",
