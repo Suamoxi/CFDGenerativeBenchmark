@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B2 integrated; the user reports the complete B3.2 cluster suite passed (379 tests expected). The B2 report-integrity and maximum individual Favre-closure checks remain open. B3.3 adds explicit constant and Sutherland molecular transport, nonnegative Newtonian shear/bulk viscous dissipation and a qualified periodic snapshot adapter. All 50 new transport and array-level tests passed in an isolated source tree; 20 additional snapshot regression cases have been added but not executed locally. Run the full supported-environment suite (449 tests expected with all optional dependencies). Native M49 molecular viscosity and bulk-viscosity convention remain to be qualified; no automatic Stokes hypothesis or M49 transport preset is supplied. B3.4 integrated gradient/population diagnostics remain next. Native derivative, sound speed, entropy, wider-range EOS alignment, native-reference parity and production-scale qualification remain open.
+**Status:** B0–B2 integrated; the user reports the complete B3.3 cluster suite passed (449 tests expected). B3.4 adds opt-in integrated compressible gradient statistics, pressure–dilatation and molecular dissipation, a separate M49 B3 preset, and dedicated CSV/plot exports. Fourteen new gradient tests and 50 preceding transport/dissipation tests pass in an isolated numerical tree. Ten new integration/CLI/report tests are added but not executed locally. Run the full supported-environment suite (473 tests expected with all optional dependencies). M49 transport remains unqualified and deliberately unset in the B3 preset; B3.4 reports unavailable dissipation without disabling other diagnostics. The B2 report-integrity and maximum individual Favre-closure checks, native derivative/transport/EOS qualification, historical parity and production-scale resource checks remain open. B4 filter/SGS development follows B3 verification.
 
 ## Development setup
 
@@ -69,6 +69,7 @@ The replay preserves earlier physical observables and input provenance and recor
 - [B3.1 velocity-gradient tensor and strain](docs/VELOCITY_GRADIENT.md)
 - [B3.2 pressure–dilatation](docs/PRESSURE_DILATATION.md)
 - [B3.3 molecular transport and viscous dissipation](docs/VISCOUS_DISSIPATION.md)
+- [B3.4 integrated gradient and conversion statistics](docs/INTEGRATED_B3.md)
 
 GraphAttention remains a separate project. Its audited extraction baseline is [commit aa818432](https://github.com/Suamoxi/GraphAttention/commit/aa818432a17cd0db01d94f03bf716d75233d3015).
 
@@ -81,3 +82,7 @@ python -m cfdbenchmark --config configs/m49_periodic_e1000_b2.json --output resu
 ~~~
 
 The B1-only preset remains available. The B2 preset enables `options.enable_b2`, uses the qualified `eos_file` and shared automatic spectral bins, and writes an additive `b2` section plus dedicated CSVs/plots. It does not retrain the generator or regenerate snapshots. See [integrated B2](docs/INTEGRATED_B2.md) for all settings, outputs, and qualification limitations.
+
+## Integrated B3 evaluation
+
+After the complete regression, use `configs/m49_periodic_e1000_b3.json` to evaluate the same frozen M49 artifact with B3 enabled. The preset does not infer a transport law; configure an explicit `transport_file` after native qualification to include molecular dissipation. See [integrated B3](docs/INTEGRATED_B3.md).

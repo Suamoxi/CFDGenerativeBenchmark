@@ -70,3 +70,7 @@ B3.2 uses the unchanged lightweight `periodic_divcurl` rather than allocating a 
 ## Subsequent viscous-dissipation diagnostic
 
 B3.3 reuses the full gradient and deviatoric strain rather than assuming a divergence/curl-only pointwise identity. The uniform full-periodic norm identities give an integrated constant-viscosity dissipation check, but cannot be used with spatially variable viscosity. The standalone array and snapshot transport/dissipation APIs are documented in [viscous dissipation](VISCOUS_DISSIPATION.md).
+
+## Population integration
+
+B3.4 adds standalone `velocity_gradient_fields` and `periodic_gradient_budget`, followed by opt-in B3 population evaluation. The full compressible characteristic-polynomial invariants, gradient/strain norms and component statistics are distinct from the existing B1 divergence/curl summaries. See [integrated B3](INTEGRATED_B3.md).

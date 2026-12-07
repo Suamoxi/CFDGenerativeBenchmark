@@ -64,3 +64,7 @@ The 14 additional snapshot-level regression cases cover both EOS backends, all t
 ## Subsequent viscous dissipation
 
 The user reports the full B3.2 cluster suite passed. B3.3 adds separately signed/nonnegative molecular viscous dissipation with explicit shear and bulk viscosities; it is a kinetic-energy sink, unlike the signed pressure conversion. See [viscous dissipation](VISCOUS_DISSIPATION.md). The existing pressure–dilatation operator and B1/B2 runners are unchanged.
+
+## Population integration
+
+B3.4 computes the same signed conversion on the qualified unique support using B2-reconstructed pressure and the trace of the B3 gradient tensor. It reuses the local product for the existing reduction and common-reference marginal distribution comparisons. See [integrated B3](INTEGRATED_B3.md).

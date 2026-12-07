@@ -56,12 +56,13 @@ def calibration_settings(baseline, marginal_bins, marginal_skipped, options):
                 joint_settings=_settings(DEFAULT_THERMODYNAMIC_PAIRS, joint_edges, ("volume", "mass")))
 
 
-def snapshot_b2(stored, unique, grid, policy, shells, options, calibration):
+def snapshot_b2(stored, unique, grid, policy, shells, options, calibration, *, augmented=None):
     """Compute one compact B2 row and one temporary joint histogram report."""
     # Also reject reserved names on native support that the unique view would drop.
     if set(THERMODYNAMIC_FIELDS) & set(stored.fields):
         raise ValueError("B2 reserves EOS-derived field names")
-    augmented = augment_for_b2(unique)
+    if augmented is None:
+        augmented = augment_for_b2(unique)
     if augmented is unique:
         thermo = thermodynamic_report(unique)
     else:

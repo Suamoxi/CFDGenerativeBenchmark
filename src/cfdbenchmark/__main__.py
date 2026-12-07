@@ -67,15 +67,15 @@ def main(argv=None):
     required = {"artifact", "manifest", "case_file", "mesh_file", "split", "endpoint_policy",
                 "source_shape", "periodic_lengths_m", "mesh_order_provenance"}
     if not isinstance(config, dict) or required-set(config) or set(config)-required-{
-            "options", "connectivity_indexing", "eos_file"}:
-        parser.error("config must contain required inputs and optional options/connectivity_indexing/eos_file")
+            "options", "connectivity_indexing", "eos_file", "transport_file"}:
+        parser.error("config must contain required inputs and optional options/connectivity_indexing/eos_file/transport_file")
     paths = {key: (config_path.parent/Path(config[key]).expanduser()).resolve()
              for key in ("artifact", "manifest", "case_file", "mesh_file")}
     initial = {key: (path.stat().st_size, path.stat().st_mtime_ns) for key, path in paths.items()}
     options = BenchmarkOptions(**config.get("options", {}))
     policy = config["endpoint_policy"]
     case = load_graphattention_case(paths["case_file"])
-    expected_eos_hashes = {}
+    expected_configuration_hashes = {}
     if "eos_file" in config:
         if not options.enable_b2:
             parser.error("eos_file requires options.enable_b2=true")
@@ -85,14 +85,25 @@ def main(argv=None):
         paths["eos_file"] = path
         initial["eos_file"] = (path.stat().st_size, path.stat().st_mtime_ns)
         eos_raw = path.read_bytes()
-        expected_eos_hashes["eos_file"] = hashlib.sha256(eos_raw).hexdigest()
+        expected_configuration_hashes["eos_file"] = hashlib.sha256(eos_raw).hexdigest()
         case = configure_eos(case, json.loads(eos_raw), base_dir=path.parent)
         if "eos_source" in case.metadata:
             source = case.metadata["eos_source"]
             db = Path(source["path"])
             paths["eos_species_database"] = db
             initial["eos_species_database"] = (db.stat().st_size, db.stat().st_mtime_ns)
-            expected_eos_hashes["eos_species_database"] = source["sha256"]
+            expected_configuration_hashes["eos_species_database"] = source["sha256"]
+    if "transport_file" in config:
+        if not options.enable_b3:
+            parser.error("transport_file requires options.enable_b3=true")
+        from .metrics.transport import configure_case_transport
+
+        path = (config_path.parent/Path(config["transport_file"]).expanduser()).resolve()
+        paths["transport_file"] = path
+        initial["transport_file"] = (path.stat().st_size, path.stat().st_mtime_ns)
+        transport_raw = path.read_bytes()
+        expected_configuration_hashes["transport_file"] = hashlib.sha256(transport_raw).hexdigest()
+        case = configure_case_transport(case, json.loads(transport_raw))
     native = read_avbp_mesh(paths["mesh_file"], mesh_id=str(paths["mesh_file"]),
         periodic_lengths=config["periodic_lengths_m"],
         connectivity_indexing=config.get("connectivity_indexing", "auto"))
@@ -109,8 +120,8 @@ def main(argv=None):
             raise ValueError(f"input changed during evaluation: {path}")
         files[key] = dict(path=str(path), size_bytes=stat.st_size, mtime_ns=stat.st_mtime_ns,
                           sha256=_sha256(path) if key != "artifact" or args.hash_artifact else None)
-        if key in expected_eos_hashes and files[key]["sha256"] != expected_eos_hashes[key]:
-            raise ValueError(f"EOS input content changed during evaluation: {path}")
+        if key in expected_configuration_hashes and files[key]["sha256"] != expected_configuration_hashes[key]:
+            raise ValueError(f"physical configuration input content changed during evaluation: {path}")
     report["run_provenance"] = dict(config=config, config_path=str(config_path),
         config_sha256=hashlib.sha256(raw).hexdigest(), files=files,
         python=platform.python_version(), numpy=np.__version__, package_source_sha256=_source_digest(),

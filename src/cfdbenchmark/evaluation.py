@@ -5,7 +5,7 @@ from typing import Literal
 import numpy as np
 
 from .contracts import CONSERVATIVE_UNITS, Field, Mesh, Population
-from . import b2
+from . import b2, b3
 from .metrics.joint_statistics import _summarize_joint_statistics
 from .metrics.compressibility import snapshot_compressibility_statistics
 from .metrics.conservative import periodic_conservative_report
@@ -37,6 +37,7 @@ class BenchmarkOptions:
     descriptor_relative_floor: float = DEFAULT_FLOOR
     enable_b2: bool = False
     joint_histogram_bins: int = 64
+    enable_b3: bool = False
 
     def __post_init__(self):
         if isinstance(self.fields, str):
@@ -60,6 +61,10 @@ class BenchmarkOptions:
             raise ValueError("covariance must be boolean")
         if type(self.enable_b2) is not bool:
             raise ValueError("enable_b2 must be boolean")
+        if type(self.enable_b3) is not bool:
+            raise ValueError("enable_b3 must be boolean")
+        if self.enable_b3 and not self.enable_b2:
+            raise ValueError("enable_b3 requires enable_b2")
 
 
 def _unique_snapshot(snapshot, grid, policy, mesh):
@@ -97,8 +102,9 @@ def _calibrated_bins(baseline, names, count, sigma):
 
 def _reference_bins(reference, grid, policy, mesh, options, validate_case):
     """One shared reference-only pass for both marginal and joint bin calibration."""
-    rows, thermo_rows = [], []
+    rows, thermo_rows, gradient_rows = [], [], []
     need_b2 = options.enable_b2 and (options.histogram_bins or options.joint_histogram_bins)
+    need_b3 = options.enable_b3 and options.histogram_bins
     if options.histogram_bins or need_b2:
         for s in reference:
             validate_case(s)
@@ -106,8 +112,11 @@ def _reference_bins(reference, grid, policy, mesh, options, validate_case):
             if options.histogram_bins:
                 rows.append(snapshot_statistics(u, options.fields, quantile_probabilities=(), covariance=False))
             if need_b2:
-                thermo_rows.append(snapshot_statistics(b2.augment_for_b2(u), b2.CALIBRATION_FIELDS,
+                augmented = b2.augment_for_b2(u)
+                thermo_rows.append(snapshot_statistics(augmented, b2.CALIBRATION_FIELDS,
                                                         quantile_probabilities=(), covariance=False))
+                if need_b3:
+                    gradient_rows.append(b3.snapshot_b3(u, augmented, grid, calibrating=True)["statistics"])
     baseline = _summarize_statistics(reference, options.fields, rows, covariance=False) if rows else None
     bins, skipped = _calibrated_bins(baseline, options.fields, options.histogram_bins, options.histogram_sigma)
     calibration = None
@@ -117,7 +126,13 @@ def _reference_bins(reference, grid, policy, mesh, options, validate_case):
         edges, omitted = _calibrated_bins(baseline, b2.THERMODYNAMIC_FIELDS,
                                           options.histogram_bins, options.histogram_sigma)
         calibration = b2.calibration_settings(baseline, edges, omitted, options)
-    return bins, skipped, calibration
+    gradient_calibration = None
+    if options.enable_b3:
+        baseline = (_summarize_statistics(reference, b3.FIELDS, gradient_rows, covariance=False)
+                    if gradient_rows else None)
+        edges, omitted = _calibrated_bins(baseline, b3.FIELDS, options.histogram_bins, options.histogram_sigma)
+        gradient_calibration = dict(edges_si=edges, skipped=omitted)
+    return bins, skipped, calibration, gradient_calibration
 
 
 def _scalar_leaves(mapping, prefix=""):
@@ -240,15 +255,19 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
         signature = _case_signature(s)
         if options.enable_b2:
             signature.update(b2.case_eos_metadata(s.case))
+        if options.enable_b3:
+            b3.validate_source_fields(s)
+            signature["transport"] = b3.case_transport(s.case)
         if case is None:
             case = signature
         elif signature != case:
             raise ValueError("incompatible case physical metadata")
 
-    bins, skipped, calibration = _reference_bins(reference, grid, reference_policy, mesh, options, validate_case)
+    bins, skipped, calibration, gradient_calibration = _reference_bins(
+        reference, grid, reference_policy, mesh, options, validate_case)
 
     def collect(pop, policy):
-        rows, b2_rows = [], []
+        rows, b2_rows, b3_rows = [], [], []
 
         def process():
             for s in pop:
@@ -262,8 +281,12 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
                     compressibility=snapshot_compressibility_statistics(s, grid, policy=policy,
                         trims=options.trims, core_trim=options.core_trim, num_k_bins=options.num_k_bins)))
                 if options.enable_b2:
-                    extra, joint = b2.snapshot_b2(s, u, grid, policy, shells, options, calibration)
+                    augmented = b2.augment_for_b2(u) if options.enable_b3 else None
+                    extra, joint = b2.snapshot_b2(s, u, grid, policy, shells, options, calibration, augmented=augmented)
                     b2_rows.append(extra)
+                    if options.enable_b3:
+                        b3_rows.append(b3.snapshot_b3(u, augmented, grid, bins=gradient_calibration["edges_si"],
+                                                     spatial_w1_points=options.spatial_w1_points))
                     yield joint
 
         extra = None
@@ -277,10 +300,10 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
                                      covariance=options.covariance)
         multi = _summarize_multiscale(pop, grid, policy, options.fields, shells,
                     [r["multiscale"] for r in rows], options.max_lag, True)
-        return rows, stats, multi, extra
+        return rows, stats, multi, extra, b3_rows
 
-    a, astat, amulti, ab2 = collect(reference, reference_policy)
-    b, bstat, bmulti, bb2 = collect(generated, generated_policy)
+    a, astat, amulti, ab2, ab3 = collect(reference, reference_policy)
+    b, bstat, bmulti, bb2, bb3 = collect(generated, generated_policy)
     x, y = [[_scalar_descriptors(row) for row in pop] for pop in (a, b)]
     names = sorted(set().union(*(row.keys() for row in x+y)))
     same_policy = reference_policy == generated_policy
@@ -310,5 +333,7 @@ def evaluate_periodic_hit(reference: Population, generated: Population, grid, *,
             fourier_covariance=_compare_compressibility_curves(a, b)))
     if options.enable_b2:
         report["b2"] = b2.finalize_b2(ab2, bb2, case, calibration, same_policy, options.spectral_band_edges)
+    if options.enable_b3:
+        report["b3"] = b3.finalize_b3(reference, generated, ab3, bb3, case, gradient_calibration)
     return refine_report(report, band_edges=options.spectral_band_edges,
                          relative_floor=options.descriptor_relative_floor)

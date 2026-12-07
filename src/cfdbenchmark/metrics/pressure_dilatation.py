@@ -36,7 +36,12 @@ def pressure_dilatation_statistics(pressure, divergence, *, volume_weights):
     invalid states are not masked. The weights must have the field shape.
     """
     p, theta = _pressure_inputs(pressure, divergence)
-    local = _product(p, theta).ravel()
+    return _summarize_pressure_dilatation(p, theta, _product(p, theta), volume_weights)
+
+
+def _summarize_pressure_dilatation(p, theta, local, volume_weights):
+    """Summarize already validated co-located fields from the same snapshot."""
+    local = local.ravel()
     weights = np.asarray(volume_weights)
     if weights.shape != p.shape:
         raise ValueError("volume weights must match the co-located fields")

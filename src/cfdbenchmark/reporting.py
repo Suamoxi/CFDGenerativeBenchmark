@@ -100,10 +100,14 @@ def write_report(report, output_dir, *, plots=False):
                                   "probability", "density"), histograms)
     if "b2" in report:
         _write_b2(report["b2"], output, columns)
+    if "b3" in report:
+        _write_b3(report["b3"], output, columns)
     if plots:
         _plots(report, output/"plots")
         if "b2" in report:
             _plots_b2(report["b2"], output/"plots")
+        if "b3" in report:
+            _plots_b3(report["b3"], output/"plots")
     with (output/"summary.json.tmp").open("w", encoding="utf-8") as handle:
         json.dump(report, handle, allow_nan=False, separators=(",", ":"))
         handle.write("\n")
@@ -377,3 +381,68 @@ def _plots_b2(report, output):
             axes[0].set_ylabel(f"{y} [{available[0]['units'][1]}]")
             fig.colorbar(image, ax=axes, label="Joint probability density")
             fig.savefig(output/f"b2_joint_{i:02d}_{measure}.png", dpi=150)
+
+
+def _write_b3(report, output, columns):
+    comp = report["comparisons"]
+    rows = [dict(_comparison_row(name, result), unit=result["unit"])
+            for name, result in comp["scalars"].items()]
+    marginals = []
+    for name, entry in comp["statistics"]["variables"].items():
+        a, b = (report[role]["statistics"]["variables"][name] for role in ("reference", "generated"))
+        unit = report["field_units"][name]
+        rows.extend(dict(_comparison_row(f"statistics/{name}/{key}", value),
+                         unit="1" if key in ("skewness", "kurtosis") else unit)
+                    for key, value in entry["snapshot_comparisons"].items())
+        w1 = entry["spatial_wasserstein_approx"] or {}
+        marginals.append(dict(field=name, unit=unit,
+            reference_total=a["total_count"], generated_total=b["total_count"],
+            reference_available=a["available_count"], generated_available=b["available_count"],
+            scope=entry["scope"], histogram_total_variation=entry["histogram_total_variation"],
+            spatial_wasserstein_approx=w1.get("value"),
+            spatial_wasserstein_over_reference_pooled_std=w1.get("over_reference_pooled_std")))
+    _csv(output/"b3_scalar_comparisons.csv", (*columns, "unit"), rows)
+    _csv(output/"b3_marginal_comparisons.csv", (
+        "field", "unit", "reference_total", "generated_total", "reference_available", "generated_available",
+        "scope", "histogram_total_variation", "spatial_wasserstein_approx",
+        "spatial_wasserstein_over_reference_pooled_std"), marginals)
+
+    def histograms():
+        for role in ("reference", "generated"):
+            for name, entry in report[role]["statistics"]["variables"].items():
+                h = entry.get("histogram")
+                if h is None:
+                    continue
+                common = dict(role=role, field=name, unit=entry["unit"],
+                              available_count=entry["available_count"], total_count=entry["total_count"])
+                for i, mass in enumerate(h["mass"]):
+                    yield dict(common, bin_type="interior", lower=h["edges"][i], upper=h["edges"][i+1],
+                               probability=mass, density=h["density"][i])
+                for kind, lower, upper in (("below", None, h["edges"][0]), ("above", h["edges"][-1], None)):
+                    yield dict(common, bin_type=kind, lower=lower, upper=upper, probability=h[kind], density=None)
+
+    _csv(output/"b3_histograms.csv", (
+        "role", "field", "unit", "available_count", "total_count", "bin_type",
+        "lower", "upper", "probability", "density"), histograms())
+    _csv(output/"b3_availability.csv", ("role", "family", "total_count", "available_count", "unavailable_count"),
+         (dict(role=role, family=family, **entry)
+          for role in ("reference", "generated") for family, entry in report[role]["availability"].items()))
+
+
+def _plots_b3(report, output):
+    from matplotlib.figure import Figure
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    for name, unit in report["field_units"].items():
+        fig = Figure(figsize=(6.4, 4.2), layout="constrained")
+        FigureCanvasAgg(fig)
+        ax = fig.subplots()
+        for role in ("reference", "generated"):
+            entry = report[role]["statistics"]["variables"][name]
+            h = entry.get("histogram")
+            if h is not None:
+                ax.stairs(h["density"], h["edges"], label=f"{role} (tails {h['below']+h['above']:.2g})")
+        if ax.patches:
+            ax.set(xlabel=f"{name} [{unit}]", ylabel="Probability density")
+            ax.legend()
+            fig.savefig(output/f"b3_pdf_{name}.png", dpi=150)

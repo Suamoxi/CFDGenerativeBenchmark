@@ -50,7 +50,12 @@ def viscous_dissipation_statistics(gradient, *, shear_viscosity, bulk_viscosity,
     shape = a.shape[:-2]
     mu = _viscosity(shear_viscosity, shape, "shear")
     zeta = _viscosity(bulk_viscosity, shape, "bulk")
-    local = _dissipation(a, mu, zeta)
+    return _summarize_dissipation(_dissipation(a, mu, zeta), mu, zeta, volume_weights)
+
+
+def _summarize_dissipation(local, mu, zeta, volume_weights):
+    """Summarize already validated co-located rates and coefficients."""
+    shape = local["total"].shape
     weights = np.asarray(volume_weights)
     if weights.shape != shape:
         raise ValueError("volume weights must match the co-located gradient support")

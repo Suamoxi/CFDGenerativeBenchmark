@@ -129,3 +129,7 @@ B1.6 manufactured integration tests and isolated mathematical regression passed 
 ## Opt-in B2 extension
 
 The existing B1 campaign still runs without `enable_b2`. To include the new B2 diagnostics, add `options.enable_b2=true`, optionally `options.joint_histogram_bins` (default 64), and the explicitly qualified `eos_file`. The `configs/m49_periodic_e1000_b2.json` preset selects the same frozen M49 artifact and the existing AIR EOS JSON. B1 and B2 share the resolved spectral layout and one reference-only calibration pass. Results remain top-level `integrated_periodic_hit_si_v2` with a separate versioned `b2` extension and dedicated output files. B1.7 replay preserves this extension; it cannot synthesize B2 from B1-only saved results. See [integrated B2](INTEGRATED_B2.md) for the numerical and report contract. Run the full suite before using the new preset.
+
+## Opt-in B3 extension
+
+Set `options.enable_b3=true` together with `options.enable_b2=true` to evaluate compressible velocity-gradient statistics, pressure–dilatation and molecular dissipation. The separate M49 B3 preset intentionally has no transport declaration. A case-qualified `transport_file` can be supplied explicitly; its input hash is preserved. The same field-loading passes and B1/B2 comparisons remain. See [integrated B3](INTEGRATED_B3.md).
