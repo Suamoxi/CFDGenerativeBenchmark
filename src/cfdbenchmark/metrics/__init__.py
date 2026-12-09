@@ -49,7 +49,14 @@ from .gradient_statistics import GRADIENT_UNITS, velocity_gradient_fields, perio
 
 from .filtered_favre import filtered_favre_moments, snapshot_filtered_favre_moments
 
+from .sgs_transfer import (
+    deformation_work, baropycnal_work, filtered_transfer_fields,
+    signed_rate_statistics, snapshot_sgs_transfers,
+)
+
 __all__ = [
+    "deformation_work", "baropycnal_work", "filtered_transfer_fields",
+    "signed_rate_statistics", "snapshot_sgs_transfers",
     "filtered_favre_moments", "snapshot_filtered_favre_moments",
     "GRADIENT_UNITS", "velocity_gradient_fields", "periodic_gradient_budget",
     "CONSTANT_VISCOSITY", "SUTHERLAND_VISCOSITY", "configure_case_transport",

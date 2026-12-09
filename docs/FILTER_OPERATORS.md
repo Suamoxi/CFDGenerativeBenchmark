@@ -81,3 +81,7 @@ If the upstream blob differs, the script deliberately refuses the comparison. Us
 ## Subsequent Favre-filtered moments
 
 The user reports the full B4.1 cluster regression passed. The separate pinned-source parity-script output has not been supplied. B4.2 now consumes these positive same-grid filters to form centered Favre covariance, conservative filtered state, explicit Reynolds/Favre velocities, kinetic-energy partitions and separate filtered fine pressure and filtered-state EOS pressure. The exact identity-filter case returns zero covariance. See [filtered Favre moments](FILTERED_FAVRE_MOMENTS.md). No new filter families or changes to B4.1.
+
+## Subsequent transfer diagnostics
+
+B4.3 uses the same positive filter and centered FD2 derivatives on the same unique periodic lattice, retaining separate deformation, baropycnal and pressure-conversion families. See [interscale transfer](SGS_TRANSFER.md). This is not a coarse-grid restriction or an inferred native LES filter. The pinned upstream parity script remains a separate qualification check.
