@@ -133,3 +133,7 @@ The existing B1 campaign still runs without `enable_b2`. To include the new B2 d
 ## Opt-in B3 extension
 
 Set `options.enable_b3=true` together with `options.enable_b2=true` to evaluate compressible velocity-gradient statistics, pressure–dilatation and molecular dissipation. The separate M49 B3 preset intentionally has no transport declaration. A case-qualified `transport_file` can be supplied explicitly; its input hash is preserved. The same field-loading passes and B1/B2 comparisons remain. See [integrated B3](INTEGRATED_B3.md).
+
+## Opt-in B4 multiscale extension
+
+Set `options.enable_b4=true`, `options.enable_b2=true` and an explicit `options.b4_filters` list of `[kernel, width_m]` pairs. B3 is independent and can also be enabled. The M49 B4 preset is based on the frozen B3 configuration with top-hat widths 2h, 4h and 8h; those are exploratory additional filter scales, not the native LES filter. B4 shares the reference calibration and main field passes, reuses B2 fine EOS reconstruction, and preserves earlier comparison definitions. See [integrated B4](INTEGRATED_B4.md).

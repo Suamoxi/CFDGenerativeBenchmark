@@ -106,3 +106,7 @@ Sixteen additional snapshot regressions in tests/test_filtered_favre_snapshot.py
 ## Subsequent transfer diagnostics
 
 The user reports the complete B4.2 cluster regression passed. B4.3 now reuses the B4.2 moments and fine-filtered pressure for signed deformation work, baropycnal work, their sum, resolved/Favre pressure conversion and the filtered fine/subfilter pressure conversion. An invalid EOS of the filtered state does not by itself invalidate these pressure-dependent diagnostics. See [interscale transfer](SGS_TRANSFER.md). No B4.2 moment definition or EOS backend is changed.
+
+## Multiscale population integration
+
+B4.4 factors the existing qualified snapshot wrapper into a shared private helper, allowing reuse of the B2 fine EOS fields/report. The standalone public API continues to reconstruct its own fine state. Each filtered state is reconstructed independently. The six symmetric stress components and three density-velocity covariances are compared as scalar distributions at each explicit scale; raw negative stress/energy diagnostics are retained. See [integrated B4](INTEGRATED_B4.md).

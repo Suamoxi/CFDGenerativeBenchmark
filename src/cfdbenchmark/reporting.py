@@ -102,12 +102,16 @@ def write_report(report, output_dir, *, plots=False):
         _write_b2(report["b2"], output, columns)
     if "b3" in report:
         _write_b3(report["b3"], output, columns)
+    if "b4" in report:
+        _write_b4(report["b4"], output, columns)
     if plots:
         _plots(report, output/"plots")
         if "b2" in report:
             _plots_b2(report["b2"], output/"plots")
         if "b3" in report:
             _plots_b3(report["b3"], output/"plots")
+        if "b4" in report:
+            _plots_b4(report["b4"], output/"plots")
     with (output/"summary.json.tmp").open("w", encoding="utf-8") as handle:
         json.dump(report, handle, allow_nan=False, separators=(",", ":"))
         handle.write("\n")
@@ -446,3 +450,141 @@ def _plots_b3(report, output):
             ax.set(xlabel=f"{name} [{unit}]", ylabel="Probability density")
             ax.legend()
             fig.savefig(output/f"b3_pdf_{name}.png", dpi=150)
+
+
+def _b4_scale_columns(key, scale):
+    f = scale["filter"]
+    return dict(scale=key, filter_kind=f["kind"], width_m=f["width_m"],
+                width_over_hx=f["width_over_spacing"][0],
+                width_over_hy=f["width_over_spacing"][1],
+                width_over_hz=f["width_over_spacing"][2])
+
+
+def _write_b4(report, output, columns):
+    scalars, marginals = [], []
+    scale_columns = ("scale", "filter_kind", "width_m", "width_over_hx", "width_over_hy", "width_over_hz")
+    for key, scale in report["scales"].items():
+        meta = _b4_scale_columns(key, scale)
+        comp = scale["comparisons"]
+        scalars.extend(dict(meta, **_comparison_row(name, result), unit=result["unit"])
+                       for name, result in comp["scalars"].items())
+        for name, entry in comp["statistics"]["variables"].items():
+            unit = report["field_units"][name]
+            a, b = (scale[role]["statistics"]["variables"][name] for role in ("reference", "generated"))
+            scalars.extend(dict(meta, **_comparison_row(f"statistics/{name}/{stat}", value),
+                                unit="1" if stat in ("skewness", "kurtosis") else unit)
+                           for stat, value in entry["snapshot_comparisons"].items())
+            w1 = entry["spatial_wasserstein_approx"] or {}
+            marginals.append(dict(meta, field=name, unit=unit,
+                reference_total=a["total_count"], generated_total=b["total_count"],
+                reference_available=a["available_count"], generated_available=b["available_count"],
+                scope=entry["scope"], histogram_total_variation=entry["histogram_total_variation"],
+                spatial_wasserstein_approx=w1.get("value"),
+                spatial_wasserstein_over_reference_pooled_std=w1.get("over_reference_pooled_std")))
+    _csv(output/"b4_scalar_comparisons.csv", (*scale_columns, *columns, "unit"), scalars)
+    _csv(output/"b4_marginal_comparisons.csv", (*scale_columns, "field", "unit",
+        "reference_total", "generated_total", "reference_available", "generated_available",
+        "scope", "histogram_total_variation", "spatial_wasserstein_approx",
+        "spatial_wasserstein_over_reference_pooled_std"), marginals)
+
+    def histograms():
+        for key, scale in report["scales"].items():
+            meta = _b4_scale_columns(key, scale)
+            for role in ("reference", "generated"):
+                for name, entry in scale[role]["statistics"]["variables"].items():
+                    h = entry.get("histogram")
+                    if h is None:
+                        continue
+                    common = dict(meta, role=role, field=name, unit=entry["unit"],
+                                  available_count=entry["available_count"], total_count=entry["total_count"])
+                    for i, mass in enumerate(h["mass"]):
+                        yield dict(common, bin_type="interior", lower=h["edges"][i], upper=h["edges"][i+1],
+                                   probability=mass, density=h["density"][i])
+                    for kind, lower, upper in (("below", None, h["edges"][0]), ("above", h["edges"][-1], None)):
+                        yield dict(common, bin_type=kind, lower=lower, upper=upper, probability=h[kind], density=None)
+
+    _csv(output/"b4_histograms.csv", (*scale_columns, "role", "field", "unit",
+        "available_count", "total_count", "bin_type", "lower", "upper", "probability", "density"), histograms())
+    _csv(output/"b4_availability.csv", (*scale_columns, "role", "family", "total_count", "available_count",
+        "unavailable_count"), (dict(_b4_scale_columns(key, scale), role=role, family=family, **entry)
+        for key, scale in report["scales"].items() for role in ("reference", "generated")
+        for family, entry in scale[role]["availability"].items()))
+
+    # All per-scale scalar comparisons are exported above. The selected curves
+    # additionally give ensemble quantiles without pairing realizations.
+    _csv(output/"b4_scale_curves.csv", (*scale_columns, "observable", "unit", "role",
+        "total_count", "available_count", "mean", "q05", "q50", "q95"),
+        (dict(_b4_scale_columns(key, scale), observable=name, unit=unit, role=role,
+              total_count=entry["total_count"], available_count=entry["available_count"],
+              mean=entry["moments"]["mean"] if entry["moments"] is not None else None,
+              **dict(zip(("q05","q50","q95"), entry["quantiles"] or [None]*3, strict=True)))
+         for key, scale in report["scales"].items()
+         for name, unit, comparison in _b4_curve_entries(scale)
+         for role in ("reference", "generated") for entry in (comparison[role],)))
+
+
+def _b4_curve_entries(scale):
+    comp = scale["comparisons"]
+    for name in ("kinetic_filtered", "kinetic_resolved", "kinetic_sgs"):
+        yield name, "J/m^3", comp["statistics"]["variables"][name]["snapshot_comparisons"]["mean"]
+    for name in ("pi", "pi_deviatoric", "pi_dilatational", "lambda", "pi_plus_lambda",
+                 "pressure_dilatation_resolved", "pressure_dilatation_filtered_fine", "pressure_dilatation_subfilter"):
+        for suffix, unit in (("mean_rate_W_m3/net", "W/m^3"), ("mean_rate_W_m3/positive", "W/m^3"),
+                             ("mean_rate_W_m3/negative", "W/m^3"), ("volume_fractions/negative", "1")):
+            path = f"{name}/{suffix}"
+            yield path, unit, comp["scalars"][path]
+
+
+def _plots_b4(report, output):
+    from matplotlib.figure import Figure
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    def figure():
+        fig = Figure(figsize=(6.4, 4.2), layout="constrained")
+        FigureCanvasAgg(fig)
+        return fig, fig.subplots()
+
+    # Limit default plot count while retaining all marginal distributions in CSV.
+    for key, scale in report["scales"].items():
+        for name in ("kinetic_sgs", "pi", "lambda", "pi_plus_lambda", "pressure_dilatation_subfilter"):
+            fig, ax = figure()
+            for role in ("reference", "generated"):
+                h = scale[role]["statistics"]["variables"][name].get("histogram")
+                if h is not None:
+                    ax.stairs(h["density"], h["edges"], label=f"{role} (tails {h['below']+h['above']:.2g})")
+            if ax.patches:
+                meta = scale["filter"]
+                ax.set(xlabel=f"{name} [{report['field_units'][name]}]", ylabel="Probability density",
+                       title=f"{meta['kind']}, width = {meta['width_m']:.4g} m")
+                ax.legend()
+                fig.savefig(output/f"b4_pdf_{key}_{name}.png", dpi=150)
+
+    # Different kernel families are separate curves; never join unlike filters.
+    curve_names = ("kinetic_sgs", "pi/mean_rate_W_m3/net", "pi_deviatoric/mean_rate_W_m3/net",
+                   "pi_dilatational/mean_rate_W_m3/net", "lambda/mean_rate_W_m3/net",
+                   "pi_plus_lambda/mean_rate_W_m3/net", "pi_plus_lambda/volume_fractions/negative",
+                   "pressure_dilatation_resolved/mean_rate_W_m3/net",
+                   "pressure_dilatation_subfilter/mean_rate_W_m3/net")
+    for kind in sorted({s["filter"]["kind"] for s in report["scales"].values()}):
+        scales = sorted((s for s in report["scales"].values() if s["filter"]["kind"] == kind),
+                        key=lambda s: s["filter"]["width_m"])
+        widths = [s["filter"]["width_m"] for s in scales]
+        entries = [{name: (unit, comparison) for name, unit, comparison in _b4_curve_entries(s)} for s in scales]
+        for name in curve_names:
+            fig, ax = figure()
+            available = False
+            for role in ("reference", "generated"):
+                records = [e[name][1][role] for e in entries]
+                means = [v["moments"]["mean"] if v["moments"] is not None else np.nan for v in records]
+                if not np.isfinite(means).any():
+                    continue
+                available = True
+                lower = [v["quantiles"][0] if v["quantiles"] is not None else np.nan for v in records]
+                upper = [v["quantiles"][2] if v["quantiles"] is not None else np.nan for v in records]
+                line, = ax.plot(widths, means, marker="o", label=role)
+                ax.fill_between(widths, lower, upper, color=line.get_color(), alpha=.15)
+            if available:
+                ax.set(xlabel="Filter width [m]", ylabel=f"{name} [{entries[0][name][0]}]",
+                       title=f"{kind}: mean and realization 5-95% range")
+                ax.legend()
+                fig.savefig(output/f"b4_curve_{kind}_{name.replace('/', '_')}.png", dpi=150)

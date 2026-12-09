@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B3 integrated; user reports the complete B4.2 cluster suite passed (550 tests expected). B4.3 adds standalone deformation and baropycnal work, separate deviatoric/dilatational contributions, total signed interscale transfer, four pressure-conversion quantities and volume-weighted signed rate statistics. All 44 new numerical tests passed in an isolated source tree; 12 snapshot regression cases have been added and syntax checked but not executed locally. Run the full supported-environment suite (606 expected with optional dependencies). B4.4 multiscale population evaluation is next. The pinned dnstoles filter-parity output, B2 report-integrity/maximum individual Favre-closure checks, M49 native transport/derivative/EOS qualification, reference parity and production-scale resource checks remain open. No new artifact evaluation or AVBP validation was performed.
+**Status:** B0–B3 integrated; user reports the complete B4.3 cluster suite passed (606 tests expected). B4.4 implements opt-in same-grid multiscale population evaluation, 27 local scalar fields and 152 scalar descriptors per filter, common reference calibration, signed rate statistics and dedicated scale-aware CSV/plots. Four new isolated scale-aggregation tests and all 44 preceding SGS-transfer tests pass; 18 additional option/runner/report regressions are added but not executed locally. Run the full supported-environment suite (628 expected with optional dependencies). The separate M49 B4 preset specifies top-hat widths of 2h, 4h and 8h as analysis scales, not inferred LES filter widths. B4.5 restriction and SGS/SR consistency are next. Pinned upstream filter parity, B2 report integrity and maximum individual Favre closure, M49 native transport/derivative/EOS qualification, reference parity and production-scale resource checks remain open. No new artifact evaluation or AVBP validation was performed.
 
 ## Development setup
 
@@ -90,3 +90,4 @@ The B1-only preset remains available. The B2 preset enables `options.enable_b2`,
 After the complete regression, use `configs/m49_periodic_e1000_b3.json` to evaluate the same frozen M49 artifact with B3 enabled. The preset does not infer a transport law; configure an explicit `transport_file` after native qualification to include molecular dissipation. See [integrated B3](docs/INTEGRATED_B3.md).
 
 - [B4.3 interscale transfer and filtered pressure conversion](docs/SGS_TRANSFER.md)
+- [B4.4 integrated multiscale population diagnostics](docs/INTEGRATED_B4.md)

@@ -201,9 +201,14 @@ def snapshot_sgs_transfers(snapshot, grid, *, policy, width_m, kind="top_hat"):
     if "pressure_fine" in moments and base["report"]["filtered_pressure"]["status"] == "ok":
         fine_velocity = np.stack([_scalar_grid(snapshot, grid, policy, name,
             base["report"]["endpoint_audit"])[0] for name in "uvw"], axis=-1)
+    return _snapshot_transfer_report(base, g, fine_velocity, np.full(g.shape, grid.cell_volume))
+
+
+def _snapshot_transfer_report(base, g, fine_velocity, weights):
+    """Reduce already evaluated B4.2 moments on their qualified support."""
+    moments = base["fields"]
     result = filtered_transfer_fields(moments, g, fine_velocity=fine_velocity)
     local = result["fields"]
-    weights = np.full(g.shape, grid.cell_volume)
     statistics = {}
     for name in TRANSFER_UNITS:
         family = next(k for k, names in FAMILIES.items() if name in names)

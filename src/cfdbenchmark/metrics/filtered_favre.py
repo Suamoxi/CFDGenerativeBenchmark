@@ -128,12 +128,17 @@ def snapshot_filtered_favre_moments(snapshot, grid, *, policy, width_m, kind="to
     EOS of the filtered state are evaluated independently. Invalid EOS values
     remain in the returned arrays; no invalid fine pressure is filtered.
     """
+    g = PeriodicSpatialFilter(grid.shape, grid.spacing, width_m=width_m, kind=kind)
+    return _snapshot_filtered_favre(snapshot, grid, policy=policy, g=g)
+
+
+def _snapshot_filtered_favre(snapshot, grid, *, policy, g, fine_eos=None):
+    """Internal shared path; fine_eos, if supplied, belongs to this unique snapshot."""
     from ..contracts import CONSERVATIVE_UNITS, Field, Mesh, Snapshot
     from .multiscale import _audit_endpoint, _scalar_grid, _validate_mesh
     from .thermodynamics import EOS_MODEL, _thermodynamic_report, reconstruct_thermodynamics
 
     _validate_mesh(snapshot, grid, policy)
-    g = PeriodicSpatialFilter(grid.shape, grid.spacing, width_m=width_m, kind=kind)
     audit = {} if policy == "keep" else None
     if audit is not None:
         for name in CONSERVATIVE_UNITS:
@@ -144,7 +149,7 @@ def snapshot_filtered_favre_moments(snapshot, grid, *, policy, width_m, kind="to
     fields = {}
     report = dict(protocol=_PROTOCOL, sample_id=snapshot.sample_id, case_id=snapshot.case.case_id,
                   mesh_id=snapshot.mesh.mesh_id, endpoint_policy=policy, endpoint_audit=audit,
-                  filter=dict(kind=kind, width_m=g.width_m, shape=list(g.shape), spacing_m=list(g.spacing),
+                  filter=dict(kind=g.kind, width_m=g.width_m, shape=list(g.shape), spacing_m=list(g.spacing),
                               width_over_spacing=[g.width_m/h for h in g.spacing]),
                   support="qualified_unique_periodic_uniform_volume", field_units=dict(FIELD_UNITS))
     for name in ("kinematics", "filtered_energy", "fine_thermodynamics", "filtered_thermodynamics",
@@ -191,7 +196,10 @@ def snapshot_filtered_favre_moments(snapshot, grid, *, policy, width_m, kind="to
         report[key] = _thermodynamic_report(s, fields=reconstructed)
         return reconstructed
 
-    source = eos(fine, "fine_thermodynamics")
+    if fine_eos is None:
+        source = eos(fine, "fine_thermodynamics")
+    else:
+        source, report["fine_thermodynamics"] = fine_eos
     resolved = eos(filtered, "filtered_thermodynamics")
     if resolved is not None:
         for name, output in (("pressure_eos", "pressure_resolved"), ("temperature_eos", "temperature_resolved")):
