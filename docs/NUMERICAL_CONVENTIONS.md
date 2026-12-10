@@ -113,3 +113,7 @@ Separate analytical verification, numerical regression to a pinned source, and p
 ## Direct periodic dual-volume restriction (B4.5b)
 
 Use separable sparse interval overlap rows on the qualified ideal source and target lattices. Require matching periodic lengths to relative 1e-12, target dimensions 2 through source dimensions, finite representable geometry, and raw width/row/weighted column closure to 1e-12. Normalize rows without small-weight truncation; record actual and declared target spacing and errors. Output canonical C order with uniform target dual volumes. No nested identities or additional filtering are assumed. Protocol direct_dual_volume_euler_flux_si_v1. See [direct restriction](DIRECT_DUAL_VOLUME.md).
+
+## Restricted population statistics (B4.5c.1)
+
+Protocol restricted_population_si_v1. One common qualified positive nested or direct restriction per report, explicit source/target geometry and case/EOS signature. Use canonical target volume measure and the B1.3 equal-realization statistics, exact scalar W1, optional midpoint quantile approximation for spatial W1 and reference-only common histograms with tails. No implied sample pairing. Distinct unit groups, explicit missing/invalid-state availability, retained numerical closure audits. See [restricted populations](RESTRICTED_POPULATIONS.md).

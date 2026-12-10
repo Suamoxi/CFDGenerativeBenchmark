@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B3 and B4.1–B4.4 integrated; user reports the B4.5a cluster regression passed (676 expected with optional dependencies, exact count not supplied). B4.5b adds direct positive periodic dual-volume overlap onto an independent qualified target lattice, reused Favre and full Euler-flux diagnostics, separate snapshot protocol and a pinned upstream parity script. All 36 focused array tests passed in an isolated numerical tree; 16 snapshot cases are added but not executed locally. Full regression expected 728 tests (676+36+16). Upstream runtime parity remains unexecuted. B4.5c operator-matched hierarchical/SGS/SR population evaluation is next after regression. No native LES equivalence, real-artifact evaluation, upstream modification or production resource claim. Earlier B2 integrity, per-realization Favre closure, native solver qualification, reference parity and resource gates remain open.
+**Status:** B0–B3 and B4.1–B4.4 integrated; user reports the B4.5b cluster regression passed (728 expected with optional dependencies; exact count not supplied). B4.5c.1 adds standalone operator-matched unpaired population evaluation for one explicit nested or direct restriction, 38 local fields and 38 scalar descriptors, reference-only calibration, independent availability and strict JSON output for the tested cases. The 21 new tests and 52 existing B4.5b tests passed in an isolated numerical tree (73 total); full supported-environment regression expected 749 tests. B4.5c.2 hierarchy and scale-band diagnostics, then B4.5c.3 matched coarse-state/SR consistency and campaign integration remain. No native LES equivalence, real-artifact evaluation, upstream runtime parity, or production performance qualification. Earlier B2 integrity, per-realization Favre closure, native solver qualification, reference parity and resource gates remain open.
 
 ## Development setup
 
@@ -94,3 +94,5 @@ After the complete regression, use `configs/m49_periodic_e1000_b3.json` to evalu
 - [B4.5a nested restriction and Euler-flux correction](docs/NESTED_EULER_FLUX.md)
 
 - [B4.5b direct target-matched dual-volume restriction](docs/DIRECT_DUAL_VOLUME.md)
+
+- [B4.5c.1 operator-matched population evaluation](docs/RESTRICTED_POPULATIONS.md)

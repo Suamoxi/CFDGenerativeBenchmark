@@ -81,3 +81,7 @@ Represent fine unique periodic nodal values as piecewise-constant dual-cell repr
 ## Direct target-matched restriction (B4.5b)
 
 For separately qualified uniform periodic dual lattices, Q_Ii=|W_I intersect V_i|/|W_I| using periodic overlap. Nonnegative weights, constant preservation and physical integral conservation are independently qualified. The existing centered Favre stress and full physical Euler commutator apply with independent EOS on fine and restricted states. Direct Q and additional same-grid G remain distinct. General nonnested geometry does not imply a parent-constant right inverse, direct composition, telescoping or native LES equivalence. See [direct restriction](DIRECT_DUAL_VOLUME.md).
+
+## Operator-matched restriction populations (B4.5c.1)
+
+Evaluate reference and generated fine realizations using one common qualified positive Q, with independent fine/coarse EOS reconstruction, local Favre covariance and full Euler-flux correction. Compare the resulting volume-weighted distributions and equal-realization mixtures on common reference-only calibration. Retain all conservative flux component dimensions, physical integral and closure descriptors, and independent availability. This is not a paired coarse-conditioned test or an independent native LES comparison. See [restricted populations](RESTRICTED_POPULATIONS.md).
