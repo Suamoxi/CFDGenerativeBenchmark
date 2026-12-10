@@ -110,3 +110,7 @@ The user reports the complete B4.2 cluster regression passed. B4.3 now reuses th
 ## Multiscale population integration
 
 B4.4 factors the existing qualified snapshot wrapper into a shared private helper, allowing reuse of the B2 fine EOS fields/report. The standalone public API continues to reconstruct its own fine state. Each filtered state is reconstructed independently. The six symmetric stress components and three density-velocity covariances are compared as scalar distributions at each explicit scale; raw negative stress/energy diagnostics are retained. See [integrated B4](INTEGRATED_B4.md).
+
+## Nested positive restriction
+
+B4.5a factors the existing centered Favre-moment algebra into a private shared helper accepting explicit source/target shapes. The public same-grid filter API and B4.4 use the original definitions. Nested volume restriction reuses the same covariance, energy partition and raw negativity conventions. All 24 original array-level Favre tests passed after the extraction. See [nested restriction and Euler flux](NESTED_EULER_FLUX.md).

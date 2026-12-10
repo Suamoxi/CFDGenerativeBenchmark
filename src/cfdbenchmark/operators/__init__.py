@@ -6,5 +6,7 @@ from .differential import gradient_divcurl, periodic_divcurl, periodic_velocity_
 
 from .filtering import PeriodicSpatialFilter
 
-__all__ = ["PeriodicSpatialFilter", "PeriodicCartesianGrid", "qualify_periodic_cartesian", "periodic_divcurl",
+from .restriction import PeriodicBlockRestriction
+
+__all__ = ["PeriodicBlockRestriction", "PeriodicSpatialFilter", "PeriodicCartesianGrid", "qualify_periodic_cartesian", "periodic_divcurl",
            "periodic_velocity_gradient", "gradient_divcurl", "strain_rate"]

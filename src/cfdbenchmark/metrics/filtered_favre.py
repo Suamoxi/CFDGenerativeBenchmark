@@ -39,8 +39,14 @@ def filtered_favre_moments(density, momentum, filter_op):
     if not isinstance(filter_op, PeriodicSpatialFilter):
         raise ValueError("qualified positive PeriodicSpatialFilter required")
     g = filter_op
-    rho = _array(density, g.shape, "density")
-    m = _array(momentum, (*g.shape, 3), "momentum")
+    return _positive_favre_moments(density, momentum, g, g.shape, g.shape,
+                                   identity=all(w[0] == 1. for w in g.axis_weights))
+
+
+def _positive_favre_moments(density, momentum, g, source_shape, target_shape, *, identity):
+    """Shared moment algebra for qualified positive linear volume operators."""
+    rho = _array(density, source_shape, "density")
+    m = _array(momentum, (*source_shape, 3), "momentum")
     if np.any(rho <= 0):
         raise ValueError("Favre filtering requires positive density")
     with np.errstate(over="ignore", invalid="ignore", divide="ignore", under="ignore"):
@@ -50,15 +56,15 @@ def filtered_favre_moments(density, momentum, filter_op):
         mb = g(m)
         u = _array(m/rho[..., None], m.shape, "velocity")
         uf = mb/r[..., None]
-        if all(w[0] == 1. for w in g.axis_weights):
+        if identity:
             # The implemented operator is exactly the identity: covariance is
             # analytically zero, not a difference of rounded raw moments.
-            k = _array(np.einsum("...i,...i->...", .5*m, u), g.shape, "kinetic energy")
+            k = _array(np.einsum("...i,...i->...", .5*m, u), target_shape, "kinetic energy")
             return dict(rho_bar=r, momentum_bar=mb, velocity_favre=uf, velocity_bar=u,
                         density_velocity_covariance=np.zeros_like(m),
-                        tau=np.zeros((*g.shape, 3, 3)), kinetic_filtered=k, kinetic_resolved=k.copy(),
-                        kinetic_sgs=np.zeros(g.shape), kinetic_closure_error=np.zeros(g.shape),
-                        shifted_kinetic_closure_error=np.zeros(g.shape))
+                        tau=np.zeros((*target_shape, 3, 3)), kinetic_filtered=k, kinetic_resolved=k.copy(),
+                        kinetic_sgs=np.zeros(target_shape), kinetic_closure_error=np.zeros(target_shape),
+                        shifted_kinetic_closure_error=np.zeros(target_shape))
         anchor = u[0, 0, 0].copy()
         v = u-anchor
         vb = g(v)
@@ -67,7 +73,7 @@ def filtered_favre_moments(density, momentum, filter_op):
         vf = mvb/r[..., None]
         slip = mvb-r[..., None]*vb
         ub = anchor+vb
-        tau = np.empty((*g.shape, 3, 3), dtype=np.float64)
+        tau = np.empty((*target_shape, 3, 3), dtype=np.float64)
         for i in range(3):
             for j in range(i, 3):
                 value = g(mv[..., i]*v[..., j])-mvb[..., i]*vf[..., j]

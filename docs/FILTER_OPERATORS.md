@@ -85,3 +85,7 @@ The user reports the full B4.1 cluster regression passed. The separate pinned-so
 ## Subsequent transfer diagnostics
 
 B4.3 uses the same positive filter and centered FD2 derivatives on the same unique periodic lattice, retaining separate deformation, baropycnal and pressure-conversion families. See [interscale transfer](SGS_TRANSFER.md). This is not a coarse-grid restriction or an inferred native LES filter. The pinned upstream parity script remains a separate qualification check.
+
+## Subsequent nested restriction
+
+B4.5a adds a separate exact parent-volume restriction and parent-constant prolongation, using the audited dnstoles nested geometry rather than identifying a same-grid B4.1 filter with a grid projection. The coarse centers shift by (r_j-1)*h_j/2; a supplied nonmatching LES grid is rejected. See [nested restriction and Euler flux](NESTED_EULER_FLUX.md). Nonnested target-matched dual-volume projection is the following milestone.

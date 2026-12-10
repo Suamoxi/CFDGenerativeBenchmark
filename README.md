@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B3 integrated; user reports the complete B4.3 cluster suite passed (606 tests expected). B4.4 implements opt-in same-grid multiscale population evaluation, 27 local scalar fields and 152 scalar descriptors per filter, common reference calibration, signed rate statistics and dedicated scale-aware CSV/plots. Four new isolated scale-aggregation tests and all 44 preceding SGS-transfer tests pass; 18 additional option/runner/report regressions are added but not executed locally. Run the full supported-environment suite (628 expected with optional dependencies). The separate M49 B4 preset specifies top-hat widths of 2h, 4h and 8h as analysis scales, not inferred LES filter widths. B4.5 restriction and SGS/SR consistency are next. Pinned upstream filter parity, B2 report integrity and maximum individual Favre closure, M49 native transport/derivative/EOS qualification, reference parity and production-scale resource checks remain open. No new artifact evaluation or AVBP validation was performed.
+**Status:** B0–B3 and B4.1–B4.4 integrated; user reports the complete B4.4 cluster suite passed (628 tests expected). B4.5a implements exact nested periodic dual-volume restriction, parent-constant prolongation, conservative SR residuals, restricted Favre moments and the full physical Euler-flux commutator using independent fine/coarse EOS pressure. All 34 new numerical tests and 24 preceding Favre tests passed in an isolated source tree; 14 additional snapshot/EOS/geometry cases are added but not executed locally. Run the complete supported-environment regression (676 expected with optional dependencies). B4.5b nonnested target-matched dual-volume projection and operator qualification, followed by matched hierarchical/SR population evaluation, remain next. The derived aggregate centers are not automatically an existing AVBP LES lattice. Pinned upstream filter parity, B2 report integrity and maximum per-realization Favre closure, native solver qualification, reference parity and production-scale resource checks remain open. No new artifact evaluation or AVBP validation occurred.
 
 ## Development setup
 
@@ -91,3 +91,4 @@ After the complete regression, use `configs/m49_periodic_e1000_b3.json` to evalu
 
 - [B4.3 interscale transfer and filtered pressure conversion](docs/SGS_TRANSFER.md)
 - [B4.4 integrated multiscale population diagnostics](docs/INTEGRATED_B4.md)
+- [B4.5a nested restriction and Euler-flux correction](docs/NESTED_EULER_FLUX.md)
