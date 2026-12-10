@@ -63,7 +63,10 @@ from .hierarchical_sgs import hierarchical_favre_moments, hierarchical_euler_flu
 
 from .hierarchy_snapshot import snapshot_hierarchical_sgs
 
+from .sr_consistency import conditional_sr_consistency, snapshot_sr_consistency
+
 __all__ = [
+    "conditional_sr_consistency", "snapshot_sr_consistency",
     "snapshot_hierarchical_sgs",
     "hierarchical_favre_moments", "hierarchical_euler_flux",
     "euler_flux", "restricted_favre_moments", "restricted_euler_flux_correction",
