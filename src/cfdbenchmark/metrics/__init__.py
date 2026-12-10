@@ -61,7 +61,10 @@ from .euler_flux import (
 
 from .hierarchical_sgs import hierarchical_favre_moments, hierarchical_euler_flux
 
+from .hierarchy_snapshot import snapshot_hierarchical_sgs
+
 __all__ = [
+    "snapshot_hierarchical_sgs",
     "hierarchical_favre_moments", "hierarchical_euler_flux",
     "euler_flux", "restricted_favre_moments", "restricted_euler_flux_correction",
     "flux_correction_statistics", "snapshot_restricted_euler_flux", "snapshot_projected_euler_flux",
