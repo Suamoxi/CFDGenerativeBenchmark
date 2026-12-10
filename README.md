@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B3 and B4.1–B4.4 integrated; user reports the B4.5b cluster regression passed (728 expected with optional dependencies; exact count not supplied). B4.5c.1 adds standalone operator-matched unpaired population evaluation for one explicit nested or direct restriction, 38 local fields and 38 scalar descriptors, reference-only calibration, independent availability and strict JSON output for the tested cases. The 21 new tests and 52 existing B4.5b tests passed in an isolated numerical tree (73 total); full supported-environment regression expected 749 tests. B4.5c.2 hierarchy and scale-band diagnostics, then B4.5c.3 matched coarse-state/SR consistency and campaign integration remain. No native LES equivalence, real-artifact evaluation, upstream runtime parity, or production performance qualification. Earlier B2 integrity, per-realization Favre closure, native solver qualification, reference parity and resource gates remain open.
+**Status:** B0–B3 and B4.1–B4.4 integrated; user reports the B4.5c.1 cluster regression passed (749 expected with optional dependencies; exact count not supplied). B4.5c.2a adds standalone three-level array diagnostics for nested and direct-overlap positive restrictions: geometric SGS stress/energy bands, independent composed and direct covariances/flux corrections, pressure commutator and signed direct-minus-composed state/flux defects. The 26 new hierarchy tests and 73 previous B4.5b/c.1 tests passed in an isolated tree (99 total); 100 randomized numerical cases compared with independent block/dense-overlap references. Full supported regression expected 775 tests. B4.5c.2b qualified snapshot/EOS and hierarchy population integration, then B4.5c.3 matched coarse-state/SR consistency and campaign integration remain. No native LES equivalence, real-artifact evaluation, upstream runtime parity, or production performance qualification. Earlier B2 integrity, per-realization Favre closure, native solver qualification, reference parity and resource gates remain open.
 
 ## Development setup
 
@@ -96,3 +96,5 @@ After the complete regression, use `configs/m49_periodic_e1000_b3.json` to evalu
 - [B4.5b direct target-matched dual-volume restriction](docs/DIRECT_DUAL_VOLUME.md)
 
 - [B4.5c.1 operator-matched population evaluation](docs/RESTRICTED_POPULATIONS.md)
+
+- [B4.5c.2a three-level hierarchical SGS and flux diagnostics](docs/HIERARCHICAL_SGS.md)
