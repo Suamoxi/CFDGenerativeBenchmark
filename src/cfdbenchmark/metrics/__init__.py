@@ -56,12 +56,12 @@ from .sgs_transfer import (
 
 from .euler_flux import (
     euler_flux, restricted_favre_moments, restricted_euler_flux_correction,
-    flux_correction_statistics, snapshot_restricted_euler_flux,
+    flux_correction_statistics, snapshot_restricted_euler_flux, snapshot_projected_euler_flux,
 )
 
 __all__ = [
     "euler_flux", "restricted_favre_moments", "restricted_euler_flux_correction",
-    "flux_correction_statistics", "snapshot_restricted_euler_flux",
+    "flux_correction_statistics", "snapshot_restricted_euler_flux", "snapshot_projected_euler_flux",
     "deformation_work", "baropycnal_work", "filtered_transfer_fields",
     "signed_rate_statistics", "snapshot_sgs_transfers",
     "filtered_favre_moments", "snapshot_filtered_favre_moments",

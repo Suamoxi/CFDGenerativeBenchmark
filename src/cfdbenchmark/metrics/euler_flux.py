@@ -1,8 +1,9 @@
-"""Physical Euler flux correction on exact nested periodic volume support."""
+"""Physical Euler flux correction on qualified periodic volume restrictions."""
 
 import numpy as np
 
 from ..operators.restriction import PeriodicBlockRestriction
+from ..operators.dual_volume import PeriodicDualVolumeRestriction
 from .filtered_favre import _array, _positive_favre_moments
 
 
@@ -44,12 +45,13 @@ def euler_flux(state, pressure):
 
 
 def restricted_favre_moments(density, momentum, restriction):
-    """Reuse B4.2 centered covariance on the nested coarse parent volumes."""
-    if not isinstance(restriction, PeriodicBlockRestriction):
-        raise ValueError("qualified PeriodicBlockRestriction required")
+    """Reuse B4.2 centered covariance on qualified coarse dual volumes."""
+    if not isinstance(restriction, (PeriodicBlockRestriction, PeriodicDualVolumeRestriction)):
+        raise ValueError("qualified positive periodic volume restriction required")
     q = restriction
+    identity = q.factors == (1, 1, 1) if isinstance(q, PeriodicBlockRestriction) else q.is_identity
     return _positive_favre_moments(density, momentum, q, q.shape, q.coarse_shape,
-                                   identity=q.factors == (1, 1, 1))
+                                   identity=identity)
 
 
 def _restricted_flux(state, pressure, q):
@@ -77,8 +79,8 @@ def restricted_euler_flux_correction(state, restriction, *, pressure_fine, press
     Return local coarse fields, including independently evaluated momentum
     split residual. Pressure arguments are strict finite positive SI arrays.
     """
-    if not isinstance(restriction, PeriodicBlockRestriction):
-        raise ValueError("qualified PeriodicBlockRestriction required")
+    if not isinstance(restriction, (PeriodicBlockRestriction, PeriodicDualVolumeRestriction)):
+        raise ValueError("qualified positive periodic volume restriction required")
     q = restriction
     u = _array(state, (*q.shape, 5), "conservative state")
     pc = _array(pressure_coarse, q.coarse_shape, "coarse EOS pressure")
@@ -95,9 +97,9 @@ def restricted_euler_flux_correction(state, restriction, *, pressure_fine, press
 
 
 def flux_correction_statistics(correction, restriction):
-    """Uniform parent-volume reductions; never mix different physical units."""
-    if not isinstance(restriction, PeriodicBlockRestriction):
-        raise ValueError("qualified PeriodicBlockRestriction required")
+    """Uniform coarse-volume reductions; never mix different physical units."""
+    if not isinstance(restriction, (PeriodicBlockRestriction, PeriodicDualVolumeRestriction)):
+        raise ValueError("qualified positive periodic volume restriction required")
     x = _array(correction, (*restriction.coarse_shape, 3, 5), "Euler flux correction")
     groups = {}
     for name, sl, unit in (("mass", slice(0,1), FLUX_UNITS[0]),
@@ -125,11 +127,8 @@ def snapshot_restricted_euler_flux(snapshot, grid, *, policy, factors, target_gr
     local arrays and coarse_snapshot use canonical Cartesian order, not the
     target exporter's storage order. Only report is intended for strict JSON.
     """
-    from ..contracts import CONSERVATIVE_UNITS, Field, Mesh, Snapshot
     from ..operators.cartesian import PeriodicCartesianGrid
-    from .filtered_favre import FIELD_UNITS, _kinematic_report
-    from .multiscale import _audit_endpoint, _scalar_grid, _validate_mesh
-    from .thermodynamics import EOS_MODEL, _thermodynamic_report, reconstruct_thermodynamics
+    from .multiscale import _validate_mesh
 
     _validate_mesh(snapshot, grid, policy)
     q = PeriodicBlockRestriction.from_grid(grid, factors=factors)
@@ -137,6 +136,31 @@ def snapshot_restricted_euler_flux(snapshot, grid, *, policy, factors, target_gr
         if not isinstance(target_grid, PeriodicCartesianGrid):
             raise ValueError("qualified target PeriodicCartesianGrid required")
         q.require_target(target_grid.shape, target_grid.spacing, target_grid.native_mesh.coordinates.min(axis=0))
+    return _snapshot_volume_euler_flux(snapshot, grid, policy=policy, q=q, target_grid=target_grid,
+                                       label="nested", protocol="nested_euler_flux_si_v1")
+
+
+def snapshot_projected_euler_flux(snapshot, grid, *, policy, target_grid):
+    """Direct conservative projection onto a separately qualified target lattice.
+
+    No explicit additional filter, interpolation, prolongation or nesting is
+    assumed. Local fields and the canonical coarse snapshot use Cartesian C order.
+    """
+    from .multiscale import _validate_mesh
+
+    _validate_mesh(snapshot, grid, policy)
+    q = PeriodicDualVolumeRestriction.from_grids(grid, target_grid)
+    return _snapshot_volume_euler_flux(snapshot, grid, policy=policy, q=q, target_grid=target_grid,
+                                       label="dual_volume", protocol="direct_dual_volume_euler_flux_si_v1")
+
+
+def _snapshot_volume_euler_flux(snapshot, grid, *, policy, q, target_grid, label, protocol):
+    """Shared conservative and EOS diagnostics after operator qualification."""
+    from ..contracts import CONSERVATIVE_UNITS, Field, Mesh, Snapshot
+    from .filtered_favre import FIELD_UNITS, _kinematic_report
+    from .multiscale import _audit_endpoint, _scalar_grid
+    from .thermodynamics import EOS_MODEL, _thermodynamic_report, reconstruct_thermodynamics
+
     audit = {} if policy == "keep" else None
     if audit is not None:
         for name in CONSERVATIVE_UNITS:
@@ -144,7 +168,7 @@ def snapshot_restricted_euler_flux(snapshot, grid, *, policy, factors, target_gr
             if f is not None and f.support == "node":
                 audit[name] = _audit_endpoint(grid, f.values)
     unavailable = lambda reason: dict(status="unavailable", reason=str(reason))
-    report = dict(protocol="nested_euler_flux_si_v1", sample_id=snapshot.sample_id,
+    report = dict(protocol=protocol, sample_id=snapshot.sample_id,
                   case_id=snapshot.case.case_id, mesh_id=snapshot.mesh.mesh_id, endpoint_policy=policy,
                   endpoint_audit=audit, restriction=q.metadata(), target_mesh_id=(target_grid.native_mesh.mesh_id
                   if target_grid is not None else None), output_order="Cartesian_C", flux_channels=list(FLUX_CHANNELS),
@@ -185,12 +209,12 @@ def snapshot_restricted_euler_flux(snapshot, grid, *, policy, factors, target_gr
 
     def canonical(arrays, is_coarse):
         x = q.coordinates(coarse=is_coarse)
-        mesh = Mesh(f"{snapshot.mesh.mesh_id}:nested_{'coarse' if is_coarse else 'fine'}", x,
+        mesh = Mesh(f"{snapshot.mesh.mesh_id}:{label}_{'coarse' if is_coarse else 'fine'}", x,
                     node_weights=np.full(len(x), q.coarse_cell_volume if is_coarse else q.fine_cell_volume),
                     periodic_lengths=q.lengths)
         return Snapshot(snapshot.sample_id, mesh, snapshot.case, {
             name:Field(value.ravel(), CONSERVATIVE_UNITS[name], "node") for name,value in arrays.items()},
-            {**snapshot.provenance, "nested_restriction":q.metadata()})
+            {**snapshot.provenance, f"{label}_restriction":q.metadata()})
 
     fine_snapshot, coarse_snapshot = canonical(fine, False), canonical(coarse, True)
     if "rhoE" in coarse:
