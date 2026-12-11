@@ -4,7 +4,7 @@ Architecture-independent physical evaluation of generated compressible CFD field
 
 The benchmark consumes saved physical samples; it does not train models or require neural-network checkpoints.
 
-**Status:** B0–B3, B4.1–B4.4 and B4.5a–c.3a implemented; user reports the B4.5c.3a cluster regression passed (845 expected with optional dependencies; exact count not supplied). B4.5c.3b adds signed minimum-L2 projection controls with full-row-rank and tensor conditioning qualification, separate baseline/projected snapshot and paired population reports, and named unpaired restriction/hierarchy campaigns through Python and the nested-only HIT CLI extension. 33 focused numerical/configuration tests passed in an isolated tree with exact pinned restriction sources; 9 additional integration cases are added but not executed locally. Full supported regression expected 887 tests. B4.5 implementation is complete subject to the regression and real-artifact qualification; B5 next after this gate. No inferred pairing, native LES equivalence, real-artifact run, upstream runtime parity or production resource qualification. Earlier B2 integrity, per-realization Favre closure, native solver qualification, reference parity and resource gates remain open.
+**Status:** B0–B4.5 implemented; user reports the B4.5c.3b cluster regression passed (887 expected with optional dependencies; exact count not supplied). B5.1a adds four source-derived periodic velocity controls: shared/independent Fourier phases, explicit Hermitian-safe Helmholtz repartition and positive top-hat smoothing, with density/internal-energy-preserving conservative reconstruction, separate EOS/endpoint audits and lazy deterministic populations. 47 focused numerical cases passed in an isolated tree with exact pinned filtering module and reproduced Fourier/differential/conservative helper bodies; 32 qualified snapshot/population cases added but not executed locally. Full supported regression expected 966 tests. B5.1b additional negative controls and discrimination campaign, B5.2 reference uncertainty, B5.3 coverage/conditional calibration, then B6 remain. No actual M49 campaign results, native solver qualification, upstream runtime parity, production resource measurement or calibrated acceptance criterion. Earlier independent gates remain open.
 
 ## Development setup
 
@@ -102,3 +102,5 @@ After the complete regression, use `configs/m49_periodic_e1000_b3.json` to evalu
 - [B4.5c.3a explicit conditional SR consistency](docs/CONDITIONAL_SR.md)
 
 - [B4.5c.3b signed projection controls and integrated campaign](docs/INTEGRATED_B45.md)
+
+- [B5.1a controlled velocity defects](docs/VELOCITY_CONTROLS.md)
