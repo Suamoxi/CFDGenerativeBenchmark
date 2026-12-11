@@ -104,6 +104,8 @@ def write_report(report, output_dir, *, plots=False):
         _write_b3(report["b3"], output, columns)
     if "b4" in report:
         _write_b4(report["b4"], output, columns)
+    if "b45" in report:
+        _write_b45(report["b45"], output)
     if plots:
         _plots(report, output/"plots")
         if "b2" in report:
@@ -588,3 +590,33 @@ def _plots_b4(report, output):
                        title=f"{kind}: mean and realization 5-95% range")
                 ax.legend()
                 fig.savefig(output/f"b4_curve_{kind}_{name.replace('/', '_')}.png", dpi=150)
+
+
+def _write_b45(campaign, output):
+    """Export dimensional scalar and spatial comparisons for each named job."""
+    scalar_rows, spatial_rows = [], []
+    for job in campaign["job_order"]:
+        family, name = job["family"], job["job_id"]
+        report = campaign[family][name]
+        comp = report["comparisons"]
+        prefix = dict(family=family, job_id=name)
+        for key, entry in comp["scalars"].items():
+            scalar_rows.append(dict(**prefix, unit=report["scalar_units"][key], **_comparison_row(key,entry)))
+        for key, entry in comp["statistics"]["variables"].items():
+            a = report["reference"]["statistics"]["variables"][key]
+            b = report["generated"]["statistics"]["variables"][key]
+            w1 = entry["spatial_wasserstein_approx"] or {}
+            spatial_rows.append(dict(**prefix, observable=key, unit=report["field_units"][key],
+                reference_total=a["total_count"], generated_total=b["total_count"],
+                reference_available=a["available_count"], generated_available=b["available_count"],
+                reference_mean=a["mixture"]["mean"] if a["mixture"] is not None else None,
+                generated_mean=b["mixture"]["mean"] if b["mixture"] is not None else None,
+                scope=entry["scope"], spatial_wasserstein_approx=w1.get("value"),
+                spatial_wasserstein_over_reference_pooled_std=w1.get("over_reference_pooled_std"),
+                points_per_realization=w1.get("points_per_realization"),
+                histogram_total_variation=entry["histogram_total_variation"]))
+    common = ("family","job_id","observable","unit","reference_total","generated_total","reference_available",
+              "generated_available","reference_mean","generated_mean","scope")
+    _csv(output/"b45_scalar_comparisons.csv", (*common,"mean_bias","wasserstein_1","wasserstein_over_reference_std"),scalar_rows)
+    _csv(output/"b45_spatial_comparisons.csv", (*common,"spatial_wasserstein_approx",
+        "spatial_wasserstein_over_reference_pooled_std","points_per_realization","histogram_total_variation"),spatial_rows)

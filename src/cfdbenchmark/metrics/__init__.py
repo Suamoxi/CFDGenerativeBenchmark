@@ -65,7 +65,10 @@ from .hierarchy_snapshot import snapshot_hierarchical_sgs
 
 from .sr_consistency import conditional_sr_consistency, snapshot_sr_consistency
 
+from .sr_projection import snapshot_sr_projection_control
+
 __all__ = [
+    "snapshot_sr_projection_control",
     "conditional_sr_consistency", "snapshot_sr_consistency",
     "snapshot_hierarchical_sgs",
     "hierarchical_favre_moments", "hierarchical_euler_flux",

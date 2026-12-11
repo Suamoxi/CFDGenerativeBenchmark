@@ -67,12 +67,21 @@ def main(argv=None):
     required = {"artifact", "manifest", "case_file", "mesh_file", "split", "endpoint_policy",
                 "source_shape", "periodic_lengths_m", "mesh_order_provenance"}
     if not isinstance(config, dict) or required-set(config) or set(config)-required-{
-            "options", "connectivity_indexing", "eos_file", "transport_file"}:
-        parser.error("config must contain required inputs and optional options/connectivity_indexing/eos_file/transport_file")
+            "options", "connectivity_indexing", "eos_file", "transport_file", "b45_campaign"}:
+        parser.error("config must contain required inputs and optional options/connectivity_indexing/eos_file/transport_file/b45_campaign")
     paths = {key: (config_path.parent/Path(config[key]).expanduser()).resolve()
              for key in ("artifact", "manifest", "case_file", "mesh_file")}
     initial = {key: (path.stat().st_size, path.stat().st_mtime_ns) for key, path in paths.items()}
     options = BenchmarkOptions(**config.get("options", {}))
+    campaign = None
+    if "b45_campaign" in config:
+        from .b45_campaign import nested_campaign_config
+        if not options.enable_b2:
+            parser.error("b45_campaign requires options.enable_b2=true")
+        try:
+            campaign = nested_campaign_config(config["b45_campaign"])
+        except ValueError as exc:
+            parser.error(str(exc))
     policy = config["endpoint_policy"]
     case = load_graphattention_case(paths["case_file"])
     expected_configuration_hashes = {}
@@ -113,6 +122,10 @@ def main(argv=None):
         split=config["split"], mesh_order_provenance=config["mesh_order_provenance"])
     report = evaluate_periodic_hit(reference, generated, grid, reference_policy=policy,
                                    generated_policy=policy, options=options)
+    if campaign is not None:
+        from .b45_campaign import evaluate_b45_campaign
+        report["b45"] = evaluate_b45_campaign(reference, generated, grid,
+            reference_policy=policy, generated_policy=policy, **campaign)
     files = {}
     for key, path in paths.items():
         stat = path.stat()

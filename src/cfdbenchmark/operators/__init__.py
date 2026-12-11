@@ -8,6 +8,7 @@ from .filtering import PeriodicSpatialFilter
 
 from .restriction import PeriodicBlockRestriction
 from .dual_volume import PeriodicDualVolumeRestriction
+from .constraint_projection import PeriodicConstraintProjector
 
-__all__ = ["PeriodicBlockRestriction", "PeriodicDualVolumeRestriction", "PeriodicSpatialFilter", "PeriodicCartesianGrid", "qualify_periodic_cartesian", "periodic_divcurl",
+__all__ = ["PeriodicConstraintProjector", "PeriodicBlockRestriction", "PeriodicDualVolumeRestriction", "PeriodicSpatialFilter", "PeriodicCartesianGrid", "qualify_periodic_cartesian", "periodic_divcurl",
            "periodic_velocity_gradient", "gradient_divcurl", "strain_rate"]

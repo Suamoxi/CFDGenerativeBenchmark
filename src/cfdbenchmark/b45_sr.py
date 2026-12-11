@@ -38,7 +38,7 @@ def _units():
 
 
 def evaluate_sr_consistency(draws: Population,conditions: Population,grid,*,condition_ids: Mapping,
-        policy,condition_policy,factors=None,target_grid=None):
+        policy,condition_policy,factors=None,target_grid=None,projection_controls=False):
     """Evaluate explicitly matched conditions, not arbitrary fine/reference pairs.
 
     Every draw ID maps to an existing condition ID. Each used condition is loaded
@@ -46,6 +46,8 @@ def evaluate_sr_consistency(draws: Population,conditions: Population,grid,*,cond
     and equal-used-condition means of descriptors are explicit; no population
     score, inferred pairings, conditional fidelity or pass threshold is implied.
     """
+    if type(projection_controls) is not bool:
+        raise ValueError("projection_controls must be boolean")
     if draws.split != conditions.split:
         raise ValueError("draws and conditions require a common split")
     known_conditions = set(conditions.sample_ids)
@@ -57,6 +59,12 @@ def evaluate_sr_consistency(draws: Population,conditions: Population,grid,*,cond
     q = prepare_sr_restriction(grid,factors=factors,target_grid=target_grid)
     if target_grid is None and condition_policy!="periodic_quotient":
         raise ValueError("derived condition requires periodic_quotient policy")
+    projector = None
+    if projection_controls:
+        from .operators.constraint_projection import PeriodicConstraintProjector
+        from .metrics.sr_projection import _snapshot_projection_control
+        projector = PeriodicConstraintProjector(q)
+    control_rows = {}
     groups = {key:[] for key in conditions.sample_ids}
     for sid in draws.sample_ids:
         groups[condition_ids[sid]].append(sid)
@@ -68,6 +76,8 @@ def evaluate_sr_consistency(draws: Population,conditions: Population,grid,*,cond
             raise ValueError("population loader sample identity mismatch")
         return s
     def value(report,key):
+        if report is None:
+            return None
         return _get(report,key) if key.startswith(("state_audit/","thermodynamics/")) else _get(report["channels"],key)
     for cid,sids in groups.items():
         if not sids:
@@ -80,14 +90,20 @@ def evaluate_sr_consistency(draws: Population,conditions: Population,grid,*,cond
             raise ValueError("incompatible condition case physical metadata")
         for sid in sids:
             fine = load(draws,sid)
-            result = _snapshot_sr(fine,condition,grid,policy=policy,condition_policy=condition_policy,target_grid=target_grid,q=q,retain_fields=False)
-            rows[sid] = result["report"]
-            del result,fine
+            if projector is not None:
+                control = _snapshot_projection_control(fine,condition,grid,policy=policy,condition_policy=condition_policy,
+                    target_grid=target_grid,projector=projector,retain_fields=False)["report"]
+                rows[sid] = control.pop("raw")
+                control_rows[sid] = control
+            else:
+                rows[sid] = _snapshot_sr(fine,condition,grid,policy=policy,condition_policy=condition_policy,
+                    target_grid=target_grid,q=q,retain_fields=False)["report"]
+            del fine
         per_condition[cid] = dict(draw_count=len(sids),draw_ids=sids,descriptors={key:_summary([value(rows[sid],key) for sid in sids],unit) for key,unit in units.items()})
         del condition
     # Equal-condition averages use available per-condition means, not a pooled
     # draw count; availability counts are kept at both levels.
-    return dict(protocol="conditional_sr_population_si_v1",case=case,restriction=q.metadata(),
+    result = dict(protocol="conditional_sr_population_si_v1",case=case,restriction=q.metadata(),
         draw_population_id=draws.population_id,draw_role=draws.role,condition_population_id=conditions.population_id,
         condition_role=conditions.role,split=draws.split,condition_ids=dict(condition_ids),
         unused_condition_ids=[k for k,v in groups.items() if not v],
@@ -95,3 +111,21 @@ def evaluate_sr_consistency(draws: Population,conditions: Population,grid,*,cond
         draw_weighted={key:_summary([value(rows[sid],key) for sid in draws.sample_ids],unit) for key,unit in units.items()},
         equal_condition={key:_summary([row["descriptors"][key]["mean"] for row in per_condition.values()],unit) for key,unit in units.items()},
         interpretation="means of per-draw descriptors; equal-condition means weight each available used condition once; not conditional distribution fidelity")
+    if projector is not None:
+        variants = {}
+        for label in ("minimum_norm_baseline","projected"):
+            reports = {sid:row["variants"].get(label) for sid,row in control_rows.items()}
+            condition_stats = {cid:dict(draw_count=len(sids),draw_ids=sids,
+                descriptors={key:_summary([value(reports[sid],key) for sid in sids],unit)
+                             for key,unit in units.items()}) for cid,sids in groups.items() if sids}
+            variants[label] = dict(per_condition=condition_stats,
+                draw_weighted={key:_summary([value(reports[sid],key) for sid in draws.sample_ids],unit)
+                               for key,unit in units.items()},
+                equal_condition={key:_summary([row["descriptors"][key]["mean"] for row in condition_stats.values()],unit)
+                                 for key,unit in units.items()})
+        count = sum(row["status"]=="ok" for row in control_rows.values())
+        result["signed_projection_controls"] = dict(projector=projector.metadata(),total_count=len(rows),
+            available_count=count,unavailable_count=len(rows)-count,
+            per_draw=[control_rows[sid] for sid in draws.sample_ids],variants=variants,
+            interpretation="synthetic controls only; original draw reports and summaries are unchanged")
+    return result

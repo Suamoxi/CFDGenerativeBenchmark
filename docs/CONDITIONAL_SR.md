@@ -86,3 +86,10 @@ Manufactured cases:
 Normalize the first five by max(1 in the channel SI unit,max absolute fine field,max absolute condition field), and use the explicitly defined mean-square normalization for the last. All are numerical consistency checks, not model or native solver accuracy.
 
 Full supported Python 3.11/3.12 regression expected 845 tests (805 prior + 40). Direct git checkout failed DNS; no full-package test, real-artifact evaluation, upstream runtime parity or production resource measurement occurred. B4.5c.3b will complete the signed projection controls and campaign/report integration before B5.
+
+
+## B4.5c.3b signed projection controls
+
+For a fixed qualified positive restriction Q with full row rank, define the signed minimum-norm right inverse B = Q^T (Q Q^T)^(-1). Uniform fine dual-volume weights make the Euclidean and physical-volume L2 minimizers identical. This is a separate numerical control, not a new positive filter. For nested Q, B is exactly the existing parent-constant P. Direct overlap may require signed B coefficients, and not every direct overlap has full row rank.
+
+Compare the original fine draw u, the minimum-norm baseline b=B c for the actual condition c, and the affine-projected draw v=u+B(c-Q u). Independently compute r=(I-B Q)u, then check v-b=r, Qr=0, Qv=c and volume-L2 orthogonality of v-u and r. The chosen baseline is a minimum-norm lift, not a smooth interpolation, an LES state, or an oracle high-pass reconstruction. Report raw dimensional adjustment, nullspace and split errors per conservative channel, and the dimensionless mean product of adjustment and residual divided by the square of their common maximum absolute amplitude (zero if both vanish). No repair, clipping, implicit state replacement or positivity guarantee. A singular or ill-conditioned geometry is rejected when a signed projection is explicitly requested, while its ordinary positive restriction remains usable. See [integrated B4.5](INTEGRATED_B45.md) for conditioning limits, interfaces, campaign scope and verification.
